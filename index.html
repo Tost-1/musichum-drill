@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Hum Listening Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one working column — controls, the hidden "listening booth", typed answers, then the reveal card. Rubric red (chant-manuscript ink) is the single accent. */
+:root{
+  --bg:#eef0f3; --surface:#ffffff; --ink:#1c2230; --muted:#5d6676; --line:#d5d9e1;
+  --rubric:#b3261e; --rubric-soft:#f6e3e1; --good:#2f7d4f; --good-soft:#e2f1e8; --warn:#a86a00; --warn-soft:#f7ecd6;
+  --staff:#c9ced8;
+  --f-display:"EB Garamond", "Garamond", Georgia, serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12151c; --surface:#1b1f29; --ink:#e7e9ee; --muted:#9aa3b2; --line:#2e3442;
+  --rubric:#ef6a5f; --rubric-soft:#3a1f1e; --good:#5cc489; --good-soft:#18301f; --warn:#e3a740; --warn-soft:#33270f;
+  --staff:#2c3240; color-scheme: dark; } }
+:root[data-theme="dark"]{
+  --bg:#12151c; --surface:#1b1f29; --ink:#e7e9ee; --muted:#9aa3b2; --line:#2e3442;
+  --rubric:#ef6a5f; --rubric-soft:#3a1f1e; --good:#5cc489; --good-soft:#18301f; --warn:#e3a740; --warn-soft:#33270f;
+  --staff:#2c3240; color-scheme: dark; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font:15px/1.5 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:24px 48px}
+[hidden]{display:none!important}
+.wrap{max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:20px}
+header h1{font:600 2.1rem/1.1 var(--f-display); margin:0; letter-spacing:.01em; text-wrap:balance}
+header h1 em{color:var(--rubric); font-style:italic}
+header p{margin:6px 0 0; color:var(--muted); max-width:62ch}
+.label{font:500 .72rem/1 var(--f-body); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.banner{border:1px solid var(--rubric); background:var(--rubric-soft); border-radius:8px; padding:12px 14px}
+.banner code{font-family:var(--f-mono); font-size:.85em}
+.controls{display:flex; flex-wrap:wrap; gap:16px 28px; align-items:flex-end}
+.seg{display:flex; flex-direction:column; gap:6px}
+.seg-btns{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface)}
+.seg-btns button{border:0; background:none; padding:7px 12px; font:500 .85rem var(--f-body); color:var(--muted); cursor:pointer}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--bg)}
+.toggle{display:flex; align-items:center; gap:8px; font-size:.9rem; cursor:pointer}
+.toggle input{accent-color:var(--rubric); width:16px; height:16px}
+
+.booth{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center}
+.playbtn{width:76px; height:76px; border-radius:50%; border:0; background:var(--rubric); color:#fff; cursor:pointer; display:grid; place-items:center}
+.playbtn:disabled{opacity:.5; cursor:default}
+.playbtn svg{width:30px; height:30px; fill:currentColor}
+.booth-main{min-width:0; display:flex; flex-direction:column; gap:10px}
+.status{font:600 1.15rem/1.3 var(--f-display)}
+.staff{position:relative; height:26px; background:repeating-linear-gradient(to bottom, var(--staff) 0 1px, transparent 1px 6px); border-radius:2px; overflow:hidden}
+.staff .fill{position:absolute; inset:0 auto 0 0; width:0; background:linear-gradient(90deg, transparent, var(--rubric-soft)); border-right:2px solid var(--rubric)}
+.booth-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.btn{border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:7px 12px; font:500 .85rem var(--f-body); cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn.primary{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.btn:disabled{opacity:.45; cursor:default}
+button:focus-visible, input:focus-visible{outline:2px solid var(--rubric); outline-offset:2px}
+.meta{font:400 .8rem var(--f-mono); color:var(--muted); font-variant-numeric:tabular-nums}
+
+.video-box{grid-column:1 / -1; position:relative; width:100%; max-width:380px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000}
+.video-box iframe{position:absolute; inset:0; width:100%; height:100%}
+.video-box iframe#yt{z-index:1}
+.cover{position:absolute; inset:0; z-index:2; display:grid; place-items:center; background:repeating-linear-gradient(to bottom, var(--staff) 0 1px, var(--surface) 1px 9px); color:var(--muted); font:500 .8rem var(--f-body); letter-spacing:.06em; text-transform:uppercase}
+.video-box:not(.hidden-video) .cover{display:none}
+
+.answer{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:14px}
+.fields{display:grid; grid-template-columns:1fr 1.4fr; gap:12px}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field input{font:400 1rem var(--f-body); color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; width:100%}
+.field input:disabled{opacity:.7}
+.answer-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+@media (max-width:560px){ .fields{grid-template-columns:1fr} }
+
+.reveal{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.verdict{padding:10px 18px; display:flex; flex-direction:column; gap:3px; font-size:.9rem}
+.verdict strong{font-size:.95rem}
+.verdict.ok{background:var(--good-soft); color:var(--good)}
+.verdict.partial{background:var(--warn-soft); color:var(--warn)}
+.verdict.no{background:var(--rubric-soft); color:var(--rubric)}
+.reveal-body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:14px}
+.reveal h2{margin:0; font:600 1.7rem/1.15 var(--f-display); text-wrap:balance}
+.reveal h2 .tr{display:block; font-style:italic; font-weight:500; font-size:1.05rem; color:var(--muted)}
+.facts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px 18px; margin:0}
+.facts div{min-width:0}
+.facts dt{font:500 .7rem var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.facts dd{margin:2px 0 0; font-size:.92rem}
+.cues h3{margin:0 0 6px; font:600 1.05rem var(--f-display)}
+.cues ul{margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:4px; max-width:70ch}
+.reveal a{color:var(--rubric)}
+
+.scorebar{display:flex; flex-wrap:wrap; gap:20px; align-items:baseline}
+.score-num{font:600 1.6rem var(--f-display); font-variant-numeric:tabular-nums}
+.mastery{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:6px}
+.m{display:flex; justify-content:space-between; gap:8px; align-items:center; border:1px solid var(--line); border-radius:6px; padding:6px 9px; background:var(--surface); font-size:.82rem}
+.m span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.m .pill{font:500 .72rem var(--f-mono); border-radius:999px; padding:1px 7px; font-variant-numeric:tabular-nums; flex:none}
+.pill.none{color:var(--muted); background:var(--bg)}
+.pill.lo{color:var(--rubric); background:var(--rubric-soft)}
+.pill.mid{color:var(--warn); background:var(--warn-soft)}
+.pill.hi{color:var(--good); background:var(--good-soft)}
+details summary{cursor:pointer}
+.kbd{font:400 .75rem var(--f-mono); border:1px solid var(--line); border-radius:4px; padding:0 5px}
+@media (max-width:520px){ .booth{grid-template-columns:1fr; justify-items:start} header h1{font-size:1.7rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="label">Music Humanities · Midterm Part I</div>
+    <h1>Listening <em>Drill</em></h1>
+    <p>Random clips from anywhere in the assigned selections, played from the exact course links with the video hidden. Type the composer and the piece; original titles and English translations both count.</p>
+  </header>
+
+  <div class="banner" id="fileBanner" hidden>
+    <strong>Open this through a local server, not by double-clicking.</strong>
+    YouTube refuses to play embeds on pages opened as <code>file://</code>. In the folder with this file, run
+    <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000/music-hum-listening-drill.html</code>.
+  </div>
+
+  <div class="controls">
+    <div class="seg"><span class="label">Mode</span>
+      <div class="seg-btns" id="modeBtns">
+        <button data-v="practice" aria-pressed="true">Practice</button>
+        <button data-v="exam" aria-pressed="false">Mock exam (10)</button>
+      </div></div>
+    <div class="seg"><span class="label">Clip length</span>
+      <div class="seg-btns" id="lenBtns">
+        <button data-v="30" aria-pressed="true">30 s</button>
+        <button data-v="20" aria-pressed="false">20 s</button>
+        <button data-v="10" aria-pressed="false">10 s</button>
+      </div></div>
+    <label class="toggle"><input type="checkbox" id="bonusChk"> Include bonus pieces</label>
+  </div>
+
+  <section class="booth" aria-label="Listening booth">
+    <button class="playbtn" id="playBtn" aria-label="Play a new clip" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+    </button>
+    <div class="booth-main">
+      <div class="status" id="status">Loading the YouTube player…</div>
+      <div class="staff" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <div class="booth-actions">
+        <button class="btn" id="replayBtn" disabled>Replay clip</button>
+        <button class="btn" id="stopBtn" disabled>Stop</button>
+        <span class="meta" id="meta"></span>
+      </div>
+    </div>
+    <div class="video-box hidden-video" id="videoBox"><div id="ytProbe"></div><div id="yt"></div><div class="cover">Video hidden</div></div>
+  </section>
+
+  <form class="answer" id="answer" autocomplete="off" hidden>
+    <div class="fields">
+      <div class="field"><label class="label" for="compIn">Composer</label><input id="compIn" spellcheck="false" placeholder="e.g. Strozzi"></div>
+      <div class="field"><label class="label" for="pieceIn">Piece</label><input id="pieceIn" spellcheck="false" placeholder="Original title or English translation"></div>
+    </div>
+    <div class="answer-row">
+      <button class="btn primary" type="submit" id="checkBtn">Check answer</button>
+      <button class="btn" type="button" id="giveupBtn">I don't know, reveal</button>
+      <span class="meta">Enter to check</span>
+    </div>
+  </form>
+
+  <section class="reveal" id="reveal" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="reveal-body">
+      <h2 id="rTitle"></h2>
+      <dl class="facts" id="rFacts"></dl>
+      <div class="cues"><h3>How to recognize it</h3><ul id="rCues"></ul></div>
+      <div class="answer-row">
+        <button class="btn primary" id="nextBtn">Next clip</button>
+        <button class="btn" id="showVidBtn">Show video</button>
+        <a id="rLink" target="_blank" rel="noopener">Open on YouTube at this moment</a>
+        <span class="meta" id="rClip"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="scorebar">
+    <div><div class="label">This session</div><div class="score-num" id="sessionScore">0 / 0</div></div>
+    <div class="meta" id="examInfo"></div>
+    <div class="meta" style="margin-left:auto"><span class="kbd">Space</span> play / replay · <span class="kbd">N</span> next (outside the text boxes)</div>
+  </section>
+
+  <details>
+    <summary class="label">Accuracy by piece (shows titles)</summary>
+    <div class="mastery" id="mastery" style="margin-top:10px"></div>
+    <button class="btn" id="resetBtn" style="margin-top:10px">Reset history</button>
+  </details>
+</div>
+
+<script>
+/* ---------- Pieces: exact course links, with the assigned window in seconds ---------- */
+// seg: [startSec, endSec|null]; null = end of video. ans: accepted names (full credit). work: shared work (see WORKS).
+const PIECES = [
+ {id:"chant", comp:"Chant", vid:"71_a02gvamM", seg:[2,null], title:"Domini exaudi orationem meam", tr:"Lord, hear my cry",
+  ans:["domini exaudi orationem meam","domine exaudi orationem meam","domini exaudi","domine exaudi","exaudi","lord hear my cry","lord hear my prayer","hear my cry","hear my prayer"],
+  facts:{Composer:"Anonymous (Gregorian chant)", Era:"Medieval plainchant", Forces:"Unaccompanied voices", Language:"Latin (Psalm 101/102)"},
+  cues:["One single line: everyone sings the same melody (monophony), no instruments, no harmony.","Narrow range, mostly stepwise motion; the melody hovers rather than soars.","Free, speech-like rhythm with no beat to tap.","Mix of syllabic stretches and melismas on important words; it feels communal and prayerful."]},
+ {id:"hild-frondens", comp:"Hildegard", vid:"7RGuhufp44s", seg:[2,null], title:"O frondens virga", tr:"O blooming branch",
+  ans:["o frondens virga","frondens virga","frondens","o blooming branch","blooming branch","flowering branch","leafy branch","blossoming branch"],
+  facts:{Composer:"Hildegard von Bingen (1098–1179)", Genre:"Antiphon (Marian), Symphonia", Forces:"Voice(s), often over a drone", Language:"Latin"},
+  cues:["Listen for the words: \"O frondens virga, in tua nobilitate stans\" (the branch, Mary, standing in nobility like the dawn).","Single melodic line with wide leaps and long, soaring melismas; climbs high then sweeps back down.","Often sung over a sustained drone, which makes the melody feel suspended in time.","Telling it from O virtus sapientiae: listen for \"frondens virga\", \"nobilitate\", \"aurora\"."]},
+ {id:"hild-virtus", comp:"Hildegard", vid:"FJRkL-LTFb0", seg:[2,null], title:"O virtus sapientiae", tr:"O virtue of wisdom",
+  ans:["o virtus sapientiae","virtus sapientiae","virtus","sapientiae","o virtue of wisdom","virtue of wisdom","power of wisdom","strength of wisdom"],
+  facts:{Composer:"Hildegard von Bingen (1098–1179)", Genre:"Antiphon, Symphonia", Forces:"Voice(s), often over a drone", Language:"Latin"},
+  cues:["Listen for: \"O virtus sapientiae, quae circuiens circuisti\" (Wisdom circling and encompassing everything).","The melody literally circles, winding around and returning to its own pitches.","\"Tres alas\": three wings, one flying high, one on the earth, one everywhere.","Wide range, long melismas, unmetered, frequently over a drone."]},
+ {id:"josquin-ave", comp:"Josquin", vid:"xGkb5KFwx1I", seg:[2,null], title:"Ave Maria … virgo serena", tr:"Hail Mary … serene virgin",
+  ans:["ave maria virgo serena","ave maria","hail mary"],
+  facts:{Composer:"Josquin des Prez (c. 1450–1521)", Genre:"Motet, 4 voices", Forces:"A cappella", Language:"Latin"},
+  cues:["Opens with voices entering one at a time on \"Ave Maria\" (point of imitation), top to bottom.","Voices often pair up: a high duet answered by a low duet, then all four together.","Smooth, balanced lines; clear Renaissance consonance; no instruments.","A section switches to triple meter, and the ending \"O Mater Dei, memento mei. Amen\" slows into long chords."]},
+ {id:"josquin-grillo", comp:"Josquin", vid:"O_EsMD6oDvI", seg:[2,null], title:"El grillo", tr:"The Cricket",
+  ans:["el grillo","grillo","the cricket","cricket"],
+  facts:{Composer:"Josquin des Prez", Genre:"Frottola (secular song), pub. 1505", Forces:"4 voices", Language:"Italian"},
+  cues:["Italian text: \"El grillo è buon cantore\" (the cricket is a good singer).","Mostly homophonic and syllabic: voices move together in chords, words are easy to hear.","Fast, chattering repeated notes imitate the cricket's chirping, contrasted with long held notes.","Short, playful, light; ends quickly."]},
+ {id:"monte-toccata", comp:"Monteverdi", vid:"mjpFi9bn1do", seg:[1,null], work:"orfeo", title:"Toccata, from L'Orfeo", tr:"",
+  ans:["toccata","toccata from l orfeo","orfeo toccata","opening toccata"],
+  facts:{Composer:"Claudio Monteverdi (1567–1643)", Work:"L'Orfeo (1607), opening", Forces:"Brass (trumpets) + band", Language:"Instrumental"},
+  cues:["No voices: a bright brass fanfare (trumpets) over drum-like rhythm.","Essentially one harmony the whole time, built on a drone.","The same short fanfare is played three times.","Festive, ceremonial, loud; announces the start of the opera."]},
+ {id:"monte-possente", comp:"Monteverdi", vid:"-xQvuCZ7glE", seg:[2,null], work:"orfeo", title:"Possente spirto, from L'Orfeo", tr:"Powerful spirit",
+  ans:["possente spirto","possente spirito","possente","powerful spirit","mighty spirit"],
+  facts:{Composer:"Claudio Monteverdi", Work:"L'Orfeo (1607), Act III", Character:"Orfeo pleads with Caronte (Charon)", Forces:"Tenor + continuo + solo instruments"},
+  cues:["Solo male voice (Orfeo) with continuo: monody.","Extremely ornamented singing: rapid trills and runs decorating each line.","Each verse over the same bass, with a different instrument answering the voice: violins, cornetts, harp, then strings.","Slow and deliberate; later verses become plainer and more direct."]},
+ {id:"strozzi-che", comp:"Strozzi", vid:"c-ZikXC6s1M", seg:[2,null], title:"Che si può fare?", tr:"What can you do?",
+  ans:["che si puo fare","che si puo","what can you do","what can one do","what can be done","what is to be done","what can i do"],
+  facts:{Composer:"Barbara Strozzi (1619–1677)", Collection:"Arie, Op. 8 (1664)", Genre:"Aria / lament", Forces:"Soprano + continuo"},
+  cues:["One female voice (soprano) with continuo (theorbo/harpsichord/cello).","A slow, repeating, stepwise-descending bass line: the lament bass that keeps sinking.","Minor, mournful, with sighing figures and expressive dissonance; blames \"le stelle rubelle\" (the rebellious stars).","The question \"Che si può fare?\" returns like a refrain."]},
+ {id:"strozzi-grazie", comp:"Strozzi", vid:"VrLWqlQv3tY", seg:[2,null], title:"Le tre Grazie a Venere", tr:"The three Graces to Venus",
+  ans:["le tre grazie a venere","tre grazie a venere","tre grazie","tre gratie","the three graces to venus","three graces to venus","three graces","bella madre d amore"],
+  facts:{Composer:"Barbara Strozzi", Collection:"Il primo libro de' madrigali, Op. 1 (1644)", Genre:"Madrigal / trio", Forces:"Three sopranos + continuo"},
+  cues:["Three high voices (the three Graces) with continuo; they trade phrases and then join.","Opens \"Bella madre d'Amore\", addressing Venus, mother of Love.","Bright, lively, often dance-like; imitative entries alternating with voices together.","Lighter and more playful than Che si può fare."]},
+ {id:"bach-wtc", comp:"Bach", vid:"CGVL5j6BEKs", seg:[2,null], title:"Prelude and Fugue in C minor", tr:"Well-Tempered Clavier, Book One (BWV 847)",
+  ans:["prelude and fugue in c minor","prelude and fugue","prelude fugue c minor","c minor prelude","c minor fugue","fugue in c minor","prelude in c minor","well tempered clavier","well tempered","wtc","bwv 847"],
+  facts:{Composer:"J. S. Bach (1685–1750)", Collection:"Well-Tempered Clavier, Book I (1722)", Genre:"Prelude + 3-voice fugue", Forces:"Solo keyboard"},
+  cues:["Prelude: relentless running sixteenth notes in both hands, one pattern per bar, driving and mechanical.","Prelude breaks loose near the end: Presto, a brief free Adagio, then a final rush.","Fugue: a short, catchy subject stated alone, then answered by a 2nd and 3rd voice.","Fugue is dance-like and crisp; C minor, ending on a major chord."]},
+ {id:"bach-aria", comp:"Bach", vid:"MHFuaaGpGKQ", seg:[5,215], work:"goldberg", section:"aria", title:"Goldberg Variations: Aria", tr:"András Schiff, 2017",
+  ans:[],
+  facts:{Composer:"J. S. Bach", Work:"Goldberg Variations, BWV 988 (1741)", Section:"Aria (opening)", Performer:"András Schiff, piano (2017)"},
+  cues:["Slow, gentle, triple meter (sarabande), G major.","Ornamented melody over a simple, stately bass line; that bass is what the 30 variations keep.","Two halves, each typically repeated; spacious and calm.","Schiff: warm, singing tone, flowing tempo, no humming (Gould's da capo is slower, drier, and hummed)."]},
+ {id:"bach-v30", comp:"Bach", vid:"MHFuaaGpGKQ", seg:[4230,4335], work:"goldberg", section:"v30", title:"Goldberg Variations: Variation 30 (Quodlibet)", tr:"András Schiff, 2017",
+  ans:[],
+  facts:{Composer:"J. S. Bach", Work:"Goldberg Variations, BWV 988", Section:"Var. 30, Quodlibet", Performer:"András Schiff, piano (2017)"},
+  cues:["Hearty, full, four-part texture in G major, duple meter.","Layers popular German folk songs in counterpoint over the Aria's bass.","Sturdy and celebratory, almost like a group singalong on the keyboard.","Comes right before the Aria returns."]},
+ {id:"bach-dacapo", comp:"Bach", vid:"NOS5CJTOOKE", seg:[2833,null], work:"goldberg", section:"dacapo", title:"Goldberg Variations: Aria da capo", tr:"Glenn Gould, 1981",
+  ans:[],
+  facts:{Composer:"J. S. Bach", Work:"Goldberg Variations, BWV 988", Section:"Aria da capo (closing)", Performer:"Glenn Gould, piano (1981)"},
+  cues:["The Aria returns unchanged after 30 variations.","Gould 1981: very slow, inward, every note placed deliberately; dry, close recording.","Gould's quiet humming along is often audible.","Feels like a farewell or memory rather than a beginning."]},
+ {id:"bologne", comp:"Bologne", vid:"VZjWdU7NO74", seg:[1034,null], title:"Violin Concerto No. 9 in G major: Rondeau", tr:"Jean-Jacques Kantorow, violin",
+  ans:["violin concerto 9 in g major","violin concerto 9","violin concerto in g major","violin concerto g major","violin concerto","concerto 9","concerto in g major","concerto","rondeau","rondo"],
+  facts:{Composer:"Joseph Bologne, Chevalier de Saint-Georges (1745–1799)", Genre:"Violin concerto, 3rd mvt (Rondeau)", Form:"A–B–A–C–A rondo", Forces:"Solo violin + orchestra"},
+  cues:["Light, elegant Classical (galant) style in G major.","A catchy refrain (A) keeps coming back between contrasting episodes: A–B–A–C–A.","Solo violin trades with the orchestra: tutti statements, then high, fast solo passagework.","Clear, regular phrases; transparent texture; cheerful."]},
+ {id:"mozart-ov", comp:"Mozart", vid:"20tnjOkmEmk", seg:[2,null], work:"dongio", title:"Overture, from Don Giovanni", tr:"",
+  ans:["don giovanni overture","overture to don giovanni","overture from don giovanni","overture"],
+  facts:{Composer:"W. A. Mozart (1756–1791)", Work:"Don Giovanni (1787)", Section:"Overture", Forces:"Orchestra"},
+  cues:["Opens with slow, heavy D-minor chords and eerie rising/falling scales: the statue music from the final scene.","Then switches to a fast, bustling D-major Allegro: energetic and comic.","Purely orchestral; no singing (if you hear voices over those chords, it's \"a cenar teco\").","Classical clarity: crisp strings, punctuating winds and brass."]},
+ {id:"mozart-cenar", comp:"Mozart", vid:"OH4tS3sT5nk", seg:[2,null], work:"dongio", title:"\"Don Giovanni, a cenar teco\", from Don Giovanni", tr:"Don Giovanni, you invited me to dine with you",
+  ans:["don giovanni a cenar teco","a cenar teco","cenar teco","cenar","you invited me to dine with you","invited me to dine","dine with you","commendatore","commendatore scene","statue scene"],
+  facts:{Composer:"W. A. Mozart", Work:"Don Giovanni (1787), Act II finale", Characters:"Commendatore (bass), Don Giovanni, Leporello", Forces:"Voices + orchestra with trombones"},
+  cues:["A deep, slow bass voice (the Commendatore's statue) over crashing D-minor chords and trombones.","Same chords and scales as the Overture's slow opening.","Leporello's frightened patter vs Giovanni's defiant replies; Giovanni refuses to repent.","Ends in chaos: chorus of demons, Giovanni's screams as he is dragged to hell."]},
+ {id:"beethoven5", comp:"Beethoven", vid:"jv2WJMVPQi8", seg:[0,450], title:"Symphony No. 5 in C minor, I. Allegro con brio", tr:"",
+  ans:["symphony 5 in c minor","symphony 5","5 symphony","symphony in c minor","c minor symphony","beethoven 5","allegro con brio"],
+  facts:{Composer:"Ludwig van Beethoven (1770–1827)", Work:"Symphony No. 5, Op. 67 (1808)", Section:"1st mvt, sonata form", Forces:"Orchestra"},
+  cues:["The short-short-short-LONG motive (da-da-da-DUM) is everywhere: tossed between instruments, stacked, used as accompaniment.","C minor, fast, forceful, sudden loud/soft contrasts and abrupt stops.","A horn call introduces a gentler E-flat major second theme, with the motive still muttering in the bass.","In the recapitulation, a brief solo oboe cadenza; long, hammering coda."]},
+ {id:"puccini", comp:"Puccini", vid:"OkHGUaB1Bs8", seg:[2,null], work:"boheme", title:"\"Che gelida manina\" / \"Sì, mi chiamano Mimì\", from La Bohème", tr:"What a cold little hand / Yes, they call me Mimì",
+  ans:["che gelida manina","gelida manina","gelida","what a cold little hand","cold little hand","si mi chiamano mimi","mi chiamano mimi","chiamano mimi","they call me mimi","yes they call me mimi"],
+  facts:{Composer:"Giacomo Puccini (1858–1924)", Work:"La Bohème (1896), Act I", Characters:"Rodolfo (tenor), then Mimì (soprano)", Forces:"Voices + large orchestra"},
+  cues:["Tenor = \"Che gelida manina\" (Rodolfo): starts conversational and tender, swells to a big high note on \"la speranza\".","Soprano = \"Sì, mi chiamano Mimì\": simple, almost spoken start; blooms at \"Ma quando vien lo sgelo\" (when the thaw comes).","Lush strings doubling the voice; flexible tempo (rubato); sweeping emotional climaxes.","Feels like speech turning into song."]},
+ {id:"b-dies", comp:"Chant", bonus:true, vid:"2OBB5-bP6qs", seg:[2,null], title:"Dies irae", tr:"Day of wrath",
+  ans:["dies irae","dies ire","day of wrath","days of wrath"],
+  facts:{Composer:"Anonymous (13th-c. sequence)", Genre:"Sequence, Requiem Mass", Forces:"Unaccompanied voices", Language:"Latin, rhymed"},
+  cues:["Monophonic chant, but rhymed poetry in regular three-line stanzas.","Each melody is sung twice in a row (AA BB CC…), so it's very repetitive.","Famous falling opening motive (quoted later by Berlioz, Rachmaninoff, film scores).","Mostly syllabic; steadier than ordinary chant."]},
+ {id:"b-perotin", comp:"Pérotin", bonus:true, vid:"KA6oq_UYbyA", seg:[2,null], title:"Viderunt omnes", tr:"All have seen",
+  ans:["viderunt omnes","viderunt","all have seen","all the ends of the earth have seen"],
+  facts:{Composer:"Pérotin (fl. c. 1200), Notre-Dame school", Genre:"Organum quadruplum (c. 1198)", Forces:"Four voices", Language:"Latin"},
+  cues:["Lowest voice holds enormously long notes (the chant stretched into a drone).","Three upper voices bounce over it in repeating triple-meter patterns.","Hypnotic, architectural, cathedral-sized sound.","Sometimes interrupted by plain monophonic chant sections."]},
+ {id:"b-sono", comp:"Puccini", bonus:true, vid:"whkHpyZ6peg", seg:[2,null], work:"boheme", title:"\"Sono andati? Fingevo di dormire\", from La Bohème", tr:"Have they gone? I was pretending to sleep.",
+  ans:["sono andati fingevo di dormire","sono andati","fingevo di dormire","have they gone","i was pretending to sleep","pretending to sleep"],
+  facts:{Composer:"Giacomo Puccini", Work:"La Bohème (1896), Act IV", Characters:"Mimì (dying) and Rodolfo", Forces:"Voices + orchestra"},
+  cues:["Hushed, fragile soprano; short broken phrases, lots of quiet.","Melodies from Act I return as memories (including \"Che gelida manina\").","Exchanges with Rodolfo; tender rather than climactic.","Thin orchestration that thins further toward silence."]},
+];
+// Shared works. full:true = naming the work is the full answer (Goldberg is one listed selection).
+const WORKS = {
+  goldberg:{full:true, names:["goldberg variations","goldberg","bwv 988","goldberg aria","aria","aria da capo","da capo","variation 30","var 30","quodlibet"]},
+  orfeo:{full:false, names:["l orfeo","orfeo","orpheus"], hint:"Name the selection: the Toccata or \"Possente spirto\"."},
+  dongio:{full:false, names:["don giovanni"], hint:"Name the selection: the Overture or \"Don Giovanni, a cenar teco\"."},
+  boheme:{full:false, names:["la boheme","boheme"], hint:"Name the selection (the aria or scene)."},
+};
+const SECTION_LABEL = {aria:"the opening Aria", v30:"Variation 30", dacapo:"the Aria da capo"};
+const COMP = {
+  Chant:{label:"Anonymous (chant)", names:["anonymous","anon","unknown","gregorian chant","gregorian","plainchant","plainsong","chant"]},
+  Hildegard:{label:"Hildegard von Bingen", names:["hildegard von bingen","hildegard","bingen"]},
+  "Pérotin":{label:"Pérotin", names:["perotin","perotinus"]},
+  Josquin:{label:"Josquin des Prez", names:["josquin des prez","josquin","des prez","des pres","desprez"]},
+  Monteverdi:{label:"Claudio Monteverdi", names:["claudio monteverdi","monteverdi"]},
+  Strozzi:{label:"Barbara Strozzi", names:["barbara strozzi","strozzi"]},
+  Bach:{label:"J. S. Bach", names:["johann sebastian bach","js bach","bach"]},
+  Bologne:{label:"Joseph Bologne, Chevalier de Saint-Georges", names:["joseph bologne","bologne","boulogne","chevalier de saint georges","saint georges","st georges","chevalier"]},
+  Mozart:{label:"W. A. Mozart", names:["wolfgang amadeus mozart","mozart"]},
+  Beethoven:{label:"Ludwig van Beethoven", names:["ludwig van beethoven","beethoven"]},
+  Puccini:{label:"Giacomo Puccini", names:["giacomo puccini","puccini"]},
+};
+
+/* ---------- Forgiving name matching ---------- */
+const STOP = new Set("the a an of from in on la le el il lo l no number nr op opus de des di da del and o d by s mvt movement".split(" "));
+const NUMW = {first:"1",second:"2",third:"3",fourth:"4",fifth:"5",sixth:"6",ninth:"9",thirtieth:"30",one:"1",two:"2",three:"3",five:"5",nine:"9",thirty:"30",i:"1"};
+function toks(s){
+  return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()
+    .replace(/(\d+)(st|nd|rd|th)\b/g,"$1").replace(/[^a-z0-9]+/g," ").trim()
+    .split(" ").filter(Boolean).map(w=>NUMW[w]||w).filter(w=>!STOP.has(w));
+}
+function lev(a,b){ const m=a.length,n=b.length; let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
+function sim(a,b){ return a===b ? 1 : 1-lev(a,b)/Math.max(a.length,b.length); }
+function tokEq(a,b){ if(a===b) return true; if(/\d/.test(a)||/\d/.test(b)||a.length<4||b.length<4) return false; return sim(a,b)>=0.75; }
+const aliasCache = new Map();
+function aliasToks(a){ if(!aliasCache.has(a)) aliasCache.set(a, toks(a)); return aliasCache.get(a); }
+// A guess matches an alias if it covers at least 75% of the alias's words (typos allowed), or the whole strings are near-identical.
+function matches(g, alias){
+  const at=aliasToks(alias); if(!g.length||!at.length) return false;
+  if(sim(g.join(""), at.join(""))>=0.82) return true;
+  const used=new Array(g.length).fill(false); let hit=0;
+  for(const w of at){ const k=g.findIndex((x,i)=>!used[i]&&tokEq(x,w)); if(k>=0){ used[k]=true; hit++; } }
+  return hit/at.length >= 0.75;
+}
+const anyMatch=(g,list)=>list.some(a=>matches(g,a));
+function gradeComposer(text, actual){
+  const g=toks(text); if(!g.length) return {ok:false, named:null};
+  if(anyMatch(g, COMP[actual.comp].names)) return {ok:true};
+  const named=Object.keys(COMP).find(k=>anyMatch(g, COMP[k].names));
+  return {ok:false, named: named?COMP[named].label:null};
+}
+function sectionOf(g){
+  if(anyMatch(g,["variation 30","var 30","v30","var30","quodlibet","30"])) return "v30";
+  if(anyMatch(g,["da capo","aria da capo","capo"])) return "dacapo";
+  if(anyMatch(g,["aria"])) return "aria";
+  return null;
+}
+function gradePiece(text, actual){
+  const g=toks(text); if(!g.length) return {level:"blank"};
+  if(anyMatch(g, actual.ans)) return {level:"full"};
+  const w=actual.work && WORKS[actual.work];
+  if(w && anyMatch(g, w.names)){
+    if(w.full){ const s=sectionOf(g); return {level:"full", section:s}; }
+    return {level:"work", hint:w.hint};
+  }
+  const other=PIECES.find(p=>p!==actual && anyMatch(g,p.ans));
+  return {level:"wrong", named: other?other.title:null};
+}
+
+/* ---------- Persistence (best effort) ---------- */
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let stats = LS.get("mh_stats2", {}); // id -> {a: attempts, c: points (1 full, 0.5 partial)}
+let durations = LS.get("mh_durations", {});
+const settings = Object.assign({mode:"practice", len:30, bonus:false}, LS.get("mh_settings", {}));
+
+/* ---------- State ---------- */
+let player=null, playerReady=false, probe=null, probeReady=false;
+let cur=null;        // {piece, start, len}
+let phase="idle";    // idle | waiting | playing | stopped
+let started=false, answered=false, lastId=null, playAt=0;
+let session={n:0, pts:0};
+let examQueue=[], examN=0, examPts=0;
+let pollTimer=null, waitSince=0;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmt = s => { s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), ss=String(s%60).padStart(2,"0"); return h?`${h}:${String(m).padStart(2,"0")}:${ss}`:`${m}:${ss}`; };
+const fmtPts = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+
+if (location.protocol === "file:") $("fileBanner").hidden = false;
+
+/* ---------- Settings UI ---------- */
+function bindSeg(id, key, cast){
+  const box=$(id);
+  box.querySelectorAll("button").forEach(b=>{
+    b.setAttribute("aria-pressed", String(String(settings[key])===b.dataset.v));
+    b.onclick=()=>{ settings[key]=cast(b.dataset.v); LS.set("mh_settings",settings);
+      box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+      if(key==="mode") startExam(); };
+  });
+}
+bindSeg("modeBtns","mode",String); bindSeg("lenBtns","len",Number);
+$("bonusChk").checked=settings.bonus;
+$("bonusChk").onchange=e=>{ settings.bonus=e.target.checked; LS.set("mh_settings",settings); renderMastery(); if(settings.mode==="exam") startExam(); };
+
+function pool(){ return PIECES.filter(p=>settings.bonus || !p.bonus); }
+
+/* ---------- Choosing the next piece ---------- */
+function weightOf(p){ const s=stats[p.id]||{a:0,c:0}; const acc=(s.c+1)/(s.a+2); return 0.6 + 3*(1-acc) + (s.a===0?1:0); }
+function pickPractice(){
+  let ps=pool().filter(p=>p.id!==lastId);
+  const ready=ps.filter(p=>durations[p.vid]);
+  if(ready.length>=4) ps=ready;               // while lengths are still being measured, prefer ready videos
+  const ws=ps.map(weightOf), tot=ws.reduce((a,b)=>a+b,0); let r=Math.random()*tot;
+  for(let i=0;i<ps.length;i++){ r-=ws[i]; if(r<=0) return ps[i]; } return ps[ps.length-1];
+}
+function startExam(){
+  examN=0; examPts=0; examQueue=[];
+  if(settings.mode==="exam"){
+    for(const c of ["Chant","Hildegard","Josquin","Monteverdi","Strozzi","Bach","Bologne","Mozart","Beethoven","Puccini"]){
+      const opts=PIECES.filter(p=>p.comp===c && !p.bonus); examQueue.push(opts[Math.floor(Math.random()*opts.length)]); }
+    for(let i=examQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [examQueue[i],examQueue[j]]=[examQueue[j],examQueue[i]];}
+    if(settings.bonus){ const b=PIECES.filter(p=>p.bonus); examQueue.push(b[Math.floor(Math.random()*b.length)]); }
+  }
+  updateScore();
+}
+function nextPiece(){
+  if(settings.mode==="exam"){ if(!examQueue.length || examN>=examQueue.length) startExam(); return examQueue[examN]; }
+  return pickPractice();
+}
+
+/* ---------- Clip window ---------- */
+function pickStart(p, dur, len){
+  let a=p.seg[0], b=p.seg[1]==null ? dur-4 : Math.min(p.seg[1], dur-4);
+  if(!(a < dur-5)) { a=2; b=dur-4; }
+  const hi=Math.max(a, b-len);
+  return a + Math.random()*(hi-a);
+}
+
+/* ---------- YouTube players ---------- */
+// Main player: always unmuted, started straight from your click.
+// Probe player: muted, measures each video's length in the background so the main player never has to.
+window.onYouTubeIframeAPIReady = function(){
+  const vars={controls:0, disablekb:1, rel:0, playsinline:1, iv_load_policy:3, fs:0, origin: location.origin};
+  player = new YT.Player("yt", { width:"100%", height:"100%", playerVars:vars,
+    events:{ onReady(){ playerReady=true; $("playBtn").disabled=false; setStatus("Ready. Press play for a mystery clip."); },
+             onError(e){ handleError(e.data); } } });
+  probe = new YT.Player("ytProbe", { width:"100%", height:"100%", playerVars:Object.assign({mute:1}, vars),
+    events:{ onReady(){ probeReady=true; probe.mute(); probeNext(); },
+             onError(){ probeSkip(); } } });
+};
+(function loadApi(){ const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api";
+  s.onerror=()=>setStatus("Couldn't reach YouTube. Check your connection and reload."); document.head.appendChild(s); })();
+
+let probeQueue=[], probing=null, probeT0=0, probeTimer=null; const probeFailed=new Set();
+function probeNext(){
+  clearInterval(probeTimer);
+  if(!probeQueue.length) probeQueue=[...new Set(PIECES.map(p=>p.vid))].filter(v=>!durations[v] && !probeFailed.has(v));
+  probing=probeQueue.shift()||null;
+  if(!probing){ try{probe.stopVideo()}catch(e){} return; }
+  probe.mute(); probe.loadVideoById(probing); probeT0=Date.now();
+  probeTimer=setInterval(()=>{
+    const d=probe.getDuration?probe.getDuration():0;
+    if(d>0){ durations[probing]=d; LS.set("mh_durations",durations); probeNext(); }
+    else if(Date.now()-probeT0>15000) probeSkip();
+  },250);
+}
+function probeSkip(){ if(probing) probeFailed.add(probing); probeNext(); }
+function measureFirst(vid){ // move a needed video to the front of the measuring queue
+  if(durations[vid]||probing===vid) return;
+  probeQueue=[vid, ...probeQueue.filter(v=>v!==vid)];
+  if(probeReady && !probing) probeNext();
+  else if(probeReady){ probeQueue.push(probing); probeNext(); }
+}
+
+function setStatus(t){ $("status").textContent=t; }
+function setFill(f){ $("fill").style.width=(Math.max(0,Math.min(1,f))*100)+"%"; }
+
+function handleError(code){
+  clearInterval(pollTimer); phase="stopped";
+  const why = (code===101||code===150||code===153)
+    ? "This video won't play inside other pages" + (code===153 ? " (open the drill through http://localhost, not as a file)." : " (the uploader blocked embedding).")
+    : "YouTube reported an error ("+code+").";
+  setStatus(why + " You can still answer, then open it on YouTube after revealing.");
+}
+
+function newClip(){
+  if(!playerReady) return;
+  const p=nextPiece();
+  lastId=p.id; answered=false;
+  cur={piece:p, start:null, len:settings.len};
+  $("reveal").hidden=true; hideVideo();
+  $("answer").hidden=false; $("compIn").value=""; $("pieceIn").value=""; $("compIn").disabled=false; $("pieceIn").disabled=false; $("checkBtn").disabled=false; $("giveupBtn").disabled=false;
+  $("replayBtn").disabled=true; $("stopBtn").disabled=false; $("meta").textContent=""; setFill(0);
+  const dur=durations[p.vid];
+  if(dur){ cur.start=pickStart(p,dur,cur.len); startPlayback(); }
+  else {
+    phase="waiting"; waitSince=Date.now(); setStatus("Getting this clip ready…"); measureFirst(p.vid);
+    try{ player.stopVideo(); }catch(e){}
+    startPolling();
+  }
+  $("compIn").focus();
+}
+function startPlayback(){
+  player.unMute(); player.setVolume(100);
+  const loaded = player.getVideoData && player.getVideoData().video_id;
+  if(loaded===cur.piece.vid){ player.seekTo(cur.start,true); player.playVideo(); }
+  else player.loadVideoById({videoId:cur.piece.vid, startSeconds:cur.start});
+  phase="playing"; started=false; playAt=Date.now(); setStatus("Starting…");
+  $("replayBtn").disabled=false;
+  startPolling();
+}
+function replay(){
+  if(!cur) return;
+  if(cur.start==null){ const d=durations[cur.piece.vid]; cur.start = d ? pickStart(cur.piece,d,cur.len) : cur.piece.seg[0]; }
+  startPlayback();
+}
+function stop(){
+  try{ player.pauseVideo(); }catch(e){}
+  phase="stopped"; clearInterval(pollTimer);
+  setStatus(answered?"Stopped.":"Stopped. Type your answer.");
+}
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(()=>{
+    if(!player||!cur) return;
+    if(phase==="waiting"){
+      const d=durations[cur.piece.vid];
+      if(d){ cur.start=pickStart(cur.piece,d,cur.len); startPlayback(); }
+      else if(Date.now()-waitSince>20000){ cur.start=cur.piece.seg[0]; startPlayback(); }
+      return;
+    }
+    if(phase!=="playing") return;
+    const st=player.getPlayerState?player.getPlayerState():-1;
+    const t=player.getCurrentTime?player.getCurrentTime():0;
+    const inClip = t>=cur.start-1.5 && t<=cur.start+cur.len+5;
+    if(st===1 && inClip){
+      if(!started){ started=true; setStatus(answered?"Replaying.":"Listening…"); }
+      setFill((t-cur.start)/cur.len);
+      if(t>=cur.start+cur.len){
+        player.pauseVideo(); phase="stopped"; clearInterval(pollTimer); setFill(1);
+        setStatus(answered?"Clip finished.":"Clip finished. Type your answer.");
+        if(settings.mode==="exam" && !answered) examCountdown();
+      }
+    } else if(!started && st!==3 && Date.now()-playAt>4000){
+      setStatus("Playback didn't start. Press Replay clip.");
+    }
+  },200);
+}
+let cdTimer=null;
+function examCountdown(){ clearInterval(cdTimer); let s=60; $("meta").textContent="Exam pace: 60 s to write notes";
+  cdTimer=setInterval(()=>{ s--; if(answered||s<0){clearInterval(cdTimer); if(!answered) $("meta").textContent="Time's up (on the real exam you'd move on)."; return;} $("meta").textContent=`Exam pace: ${s} s to write notes`; },1000); }
+
+/* ---------- Checking answers ---------- */
+function check(giveUp){
+  if(answered||!cur) return;
+  answered=true; clearInterval(cdTimer);
+  const p=cur.piece;
+  const cText=giveUp?"":$("compIn").value, pText=giveUp?"":$("pieceIn").value;
+  const c=gradeComposer(cText,p), g=gradePiece(pText,p);
+  const pieceScore = g.level==="full"?1 : g.level==="work"?0.5 : 0;
+  const pts = c.ok && pieceScore===1 ? 1 : (c.ok || pieceScore>0) ? 0.5 : 0;
+  const s=stats[p.id]||{a:0,c:0}; s.a++; s.c+=pts; stats[p.id]=s; LS.set("mh_stats2",stats);
+  session.n++; session.pts+=pts;
+  if(settings.mode==="exam"){ examN++; examPts+=pts; }
+  $("compIn").disabled=true; $("pieceIn").disabled=true; $("checkBtn").disabled=true; $("giveupBtn").disabled=true;
+  showReveal(p, giveUp, cText, pText, c, g, pts);
+  updateScore(); renderMastery();
+}
+function showReveal(p, giveUp, cText, pText, c, g, pts){
+  const v=$("verdict"); const lines=[];
+  v.className = "verdict " + (giveUp ? "no" : pts===1 ? "ok" : pts>0 ? "partial" : "no");
+  if(giveUp) lines.push("<strong>Revealed without a guess.</strong>");
+  else {
+    lines.push(`<strong>${pts===1?"Correct.":pts>0?"Partly right.":"Not this time."}</strong>`);
+    lines.push(c.ok ? `Composer: right.` : !cText.trim() ? `Composer: left blank.` : `Composer: “${esc(cText)}”${c.named?` reads as ${esc(c.named)}`:""}, but it's ${esc(COMP[p.comp].label)}.`);
+    if(g.level==="full"){
+      let line="Piece: right.";
+      if(p.work==="goldberg" && g.section && g.section!==p.section) line+=` (It was ${SECTION_LABEL[p.section]}, not ${SECTION_LABEL[g.section]}.)`;
+      if(p.work==="goldberg" && !g.section) line+=` (This one was ${SECTION_LABEL[p.section]}.)`;
+      lines.push(line);
+    }
+    else if(g.level==="work") lines.push(`Piece: right work. ${esc(g.hint)}`);
+    else if(g.level==="blank") lines.push("Piece: left blank.");
+    else lines.push(`Piece: “${esc(pText)}”${g.named?` reads as ${esc(g.named)}`:" didn't match"}.`);
+  }
+  v.innerHTML=lines.map(l=>`<span>${l}</span>`).join("");
+  $("rTitle").innerHTML = `${esc(p.title)}${p.tr?`<span class="tr">${esc(p.tr)}</span>`:""}`;
+  $("rFacts").innerHTML = Object.entries(p.facts).map(([k,val])=>`<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("");
+  $("rCues").innerHTML = p.cues.map(x=>`<li>${esc(x)}</li>`).join("");
+  const st = cur.start!=null ? cur.start : p.seg[0];
+  $("rLink").href = `https://www.youtube.com/watch?v=${p.vid}&t=${Math.floor(st)}s`;
+  const d=durations[p.vid];
+  $("rClip").textContent = cur.start!=null ? `Clip: ${fmt(st)}–${fmt(st+cur.len)}${d?` of ${fmt(d)}`:""}` : "";
+  $("showVidBtn").textContent="Show video";
+  $("reveal").hidden=false;
+  if(settings.mode==="exam" && examN>=examQueue.length){
+    $("nextBtn").textContent="Start a new mock exam";
+    $("examInfo").textContent=`Mock exam done: ${fmtPts(examPts)} / ${examQueue.length}.`;
+  } else $("nextBtn").textContent="Next clip";
+  $("nextBtn").focus({preventScroll:true});
+  $("reveal").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"nearest"});
+}
+function hideVideo(){ $("videoBox").classList.add("hidden-video"); }
+$("showVidBtn").onclick=()=>{ const box=$("videoBox"); const hid=box.classList.toggle("hidden-video"); $("showVidBtn").textContent=hid?"Show video":"Hide video"; };
+
+function updateScore(){
+  $("sessionScore").textContent=`${fmtPts(session.pts)} / ${session.n}`;
+  if(settings.mode==="exam"){ if(examN<examQueue.length) $("examInfo").textContent=`Mock exam: clip ${examN+1} of ${examQueue.length} · ${fmtPts(examPts)} so far`; }
+  else $("examInfo").textContent="Half credit for a right composer or a right work. Practice repeats pieces you miss.";
+}
+function renderMastery(){
+  $("mastery").innerHTML = pool().map(p=>{
+    const s=stats[p.id]; let cls="none", txt="new";
+    if(s&&s.a){ const r=s.c/s.a; cls=r>=.8?"hi":r>=.5?"mid":"lo"; txt=`${Math.round(r*100)}% · ${s.a}`; }
+    return `<div class="m" title="${esc(COMP[p.comp].label)}: ${esc(p.title)}"><span>${esc(p.comp)} · ${esc(p.title)}</span><span class="pill ${cls}">${txt}</span></div>`;
+  }).join("");
+}
+
+/* ---------- Wiring ---------- */
+$("playBtn").onclick=newClip;
+$("replayBtn").onclick=replay;
+$("stopBtn").onclick=stop;
+$("answer").onsubmit=e=>{ e.preventDefault(); check(false); };
+$("giveupBtn").onclick=()=>check(true);
+$("nextBtn").onclick=newClip;
+$("resetBtn").onclick=()=>{ const b=$("resetBtn");
+  if(b.dataset.armed){ stats={}; LS.set("mh_stats2",stats); renderMastery(); b.textContent="Reset history"; delete b.dataset.armed; }
+  else { b.dataset.armed="1"; b.textContent="Click again to confirm reset"; setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent="Reset history"; } },3000); } };
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea")) return;
+  if(e.code==="Space" && e.target.tagName!=="BUTTON"){ e.preventDefault(); if(cur && !answered) replay(); else $("playBtn").click(); }
+  if((e.key==="n"||e.key==="N") && (answered||!cur)) newClip();
+});
+startExam(); renderMastery(); updateScore();
+</script>
+</body>
+</html>
