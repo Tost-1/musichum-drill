@@ -107,7 +107,7 @@ details summary{cursor:pointer}
 .live{border:1px solid var(--line); border-radius:12px; padding:12px 16px; background:var(--surface); display:flex; flex-direction:column; gap:6px}
 .live p{margin:0; max-width:75ch; font-size:.9rem}
 .kbd{font:400 .75rem var(--f-mono); border:1px solid var(--line); border-radius:4px; padding:0 5px}
-@media (max-width:520px){ .booth{grid-template-columns:1fr; justify-items:start} header h1{font-size:1.7rem} }
+@media (max-width:520px){ .booth{grid-template-columns:1fr; justify-items:start} .booth-main{justify-self:stretch} header h1{font-size:1.7rem} }
 </style>
 </head>
 <body>
@@ -250,11 +250,11 @@ const PIECES = [
   ans:["prelude and fugue in c minor","prelude and fugue","prelude fugue c minor","c minor prelude","c minor fugue","fugue in c minor","prelude in c minor","well tempered clavier","well tempered","wtc","bwv 847"],
   facts:{Composer:"J. S. Bach (1685–1750)", Collection:"Well-Tempered Clavier, Book I (1722)", Genre:"Prelude + 3-voice fugue", Forces:"Solo keyboard"},
   cues:["Prelude: relentless running sixteenth notes in both hands, one pattern per bar, driving and mechanical.","Prelude breaks loose near the end: Presto, a brief free Adagio, then a final rush.","Fugue: a short, catchy subject stated alone, then answered by a 2nd and 3rd voice.","Fugue is dance-like and crisp; C minor, ending on a major chord."]},
- {id:"bach-aria", set:"mid", comp:"Bach", vid:"MHFuaaGpGKQ", seg:[5,215], work:"goldberg", section:"aria", title:"Goldberg Variations: Aria", tr:"András Schiff, 2017",
+ {id:"bach-aria", set:"mid", comp:"Bach", vid:"MHFuaaGpGKQ", seg:[5,226], work:"goldberg", section:"aria", title:"Goldberg Variations: Aria", tr:"András Schiff, 2017",
   ans:[],
   facts:{Composer:"J. S. Bach", Work:"Goldberg Variations, BWV 988 (1741)", Section:"Aria (opening)", Performer:"András Schiff, piano (2017)"},
   cues:["Slow, gentle, triple meter (sarabande), G major.","Ornamented melody over a simple, stately bass line; that bass is what the 30 variations keep.","Two halves, each typically repeated; spacious and calm.","Schiff: warm, singing tone, flowing tempo, no humming (Gould's da capo is slower, drier, and hummed)."]},
- {id:"bach-v30", set:"mid", comp:"Bach", vid:"MHFuaaGpGKQ", seg:[4230,4335], work:"goldberg", section:"v30", title:"Goldberg Variations: Variation 30 (Quodlibet)", tr:"András Schiff, 2017",
+ {id:"bach-v30", set:"mid", comp:"Bach", vid:"MHFuaaGpGKQ", seg:[4230,4316], work:"goldberg", section:"v30", title:"Goldberg Variations: Variation 30 (Quodlibet)", tr:"András Schiff, 2017",
   ans:[],
   facts:{Composer:"J. S. Bach", Work:"Goldberg Variations, BWV 988", Section:"Var. 30, Quodlibet", Performer:"András Schiff, piano (2017)"},
   cues:["Hearty, full, four-part texture in G major, duple meter.","Layers popular German folk songs in counterpoint over the Aria's bass.","Sturdy and celebratory, almost like a group singalong on the keyboard.","Comes right before the Aria returns."]},
@@ -274,7 +274,7 @@ const PIECES = [
   ans:["don giovanni a cenar teco","a cenar teco","cenar teco","cenar","you invited me to dine with you","invited me to dine","dine with you","commendatore","commendatore scene","statue scene"],
   facts:{Composer:"W. A. Mozart", Work:"Don Giovanni (1787), Act II finale", Characters:"Commendatore (bass), Don Giovanni, Leporello", Forces:"Voices + orchestra with trombones"},
   cues:["A deep, slow bass voice (the Commendatore's statue) over crashing D-minor chords and trombones.","Same chords and scales as the Overture's slow opening.","Leporello's frightened patter vs Giovanni's defiant replies; Giovanni refuses to repent.","Ends in chaos: chorus of demons, Giovanni's screams as he is dragged to hell."]},
- {id:"beethoven5", set:"mid", comp:"Beethoven", vid:"jv2WJMVPQi8", seg:[0,450], title:"Symphony No. 5 in C minor, I. Allegro con brio", tr:"",
+ {id:"beethoven5", set:"mid", comp:"Beethoven", vid:"jv2WJMVPQi8", seg:[0,420], title:"Symphony No. 5 in C minor, I. Allegro con brio", tr:"",
   ans:["symphony 5 in c minor","symphony 5","5 symphony","symphony in c minor","c minor symphony","beethoven 5","allegro con brio"],
   facts:{Composer:"Ludwig van Beethoven (1770–1827)", Work:"Symphony No. 5, Op. 67 (1808)", Section:"1st mvt, sonata form", Forces:"Orchestra"},
   cues:["The short-short-short-LONG motive (da-da-da-DUM) is everywhere: tossed between instruments, stacked, used as accompaniment.","C minor, fast, forceful, sudden loud/soft contrasts and abrupt stops.","A horn call introduces a gentler E-flat major second theme, with the motive still muttering in the bass.","In the recapitulation, a brief solo oboe cadenza; long, hammering coda."]},
@@ -302,11 +302,11 @@ const PIECES = [
  {id:"f-geheimes", set:"final", comp:"ClaraSchumann", vid:"kZ44T5mRUgM", seg:[2,null], title:"Geheimes Flüstern hier und dort", tr:"Secret whisperings here and there",
   ans:["geheimes flustern hier und dort","geheimes flustern","geheimes fluestern","geheimes","secret whisperings here and there","secret whisperings","secret whispering","secret whispers"],
   facts:{Composer:"Clara Schumann (1819–1896)", Genre:"Lied, Op. 23 No. 3", Date:"1853", Text:"Poem by Hermann Rollett", Recording:"Oxford International Song Festival, 2021"},
-  cues:["The piano never stops rustling: quick, quiet rippling figures like leaves and wind whispering in a forest.","The voice sings a long, lyrical line over that murmur; the poet hears secret voices calling in the woods.","Intimate, soft dynamics; Romantic harmony that shifts and glows.","Short, a few minutes; voice and piano as equal partners."]},
+  cues:["The piano never stops rustling: quick, quiet rippling figures like leaves and wind whispering in a forest.","The voice sings a long, lyrical line over that murmur; the poem is about secret whispering and hidden springs in a forest.","Intimate, soft dynamics; Romantic harmony that shifts and glows.","Short, a few minutes; voice and piano as equal partners."]},
  {id:"f-clair", set:"final", comp:"Debussy", vid:"GVXA3k3bykw", seg:[2,null], title:"Clair de lune", tr:"Moonlight",
   ans:["clair de lune","clair de la lune","clair","moonlight","suite bergamasque"],
   facts:{Composer:"Claude Debussy (1862–1918)", Work:"Suite bergamasque, 3rd movement", Date:"c. 1890 (published 1905)", Performer:"Khatia Buniatishvili, piano", Title:"From a Verlaine poem"},
-  cues:["Solo piano, very soft, slow and floating; a gentle triple-feeling meter (9/8) that's hard to tap.","Opens with quiet, hovering chords high in the piano; lots of pedal and blur.","Middle section flows faster with rippling arpeggios, then the opening returns.","Flexible tempo (rubato); color and atmosphere matter more than a strong beat."]},
+  cues:["Solo piano, very soft, slow and floating; a gentle triple-feeling meter (9/8) that's hard to tap.","Opens with quiet, hovering chords; lots of pedal and blur.","Middle section flows faster with rippling arpeggios, then the opening returns.","Flexible tempo (rubato); color and atmosphere matter more than a strong beat."]},
  {id:"f-mondestrunken", set:"final", comp:"Schoenberg", vid:"O5DNxRG2-ow", seg:[2,null], title:"Mondestrunken, from Pierrot lunaire", tr:"Moondrunk",
   ans:["mondestrunken","mondes trunken","moondrunk","moon drunk","drunk on the moon","pierrot lunaire","pierrot","moonstruck pierrot"],
   facts:{Composer:"Arnold Schoenberg (1874–1951)", Work:"Pierrot lunaire, Op. 21, No. 1 (of 21)", Date:"1912", Text:"Albert Giraud, German by O. E. Hartleben", Forces:"Voice in Sprechstimme + flute, violin, cello, piano", Performer:"Christine Schäfer, in a film by Oliver Herrmann (1:44 long)"},
@@ -325,12 +325,12 @@ const PIECES = [
   cues:["Opens with a solo bassoon strained at the very top of its range, a folk-like tune.","Woodwinds pile on top of each other: a thicket of tangled, overlapping lines (spring waking up).","Then the Augurs of Spring: one dissonant chord pounded over and over by the strings, with violent, unpredictable accents.","Ostinatos, raw rhythm and huge orchestral color; primitive and modern at once."]},
  {id:"f-nobody", set:"final", comp:"BessieSmith", vid:"kxTyV_cBz7o", seg:[2,null], title:"Nobody Knows You When You're Down and Out", tr:"",
   ans:["nobody knows you when you re down and out","nobody knows you when youre down and out","nobody knows you","down and out","when you re down and out"],
-  facts:{Composer:"Bessie Smith (1894–1937), singer; song by Jimmy Cox", Genre:"Blues", Date:"Recorded 1929", Forces:"Voice + small band (piano and horns)"},
-  cues:["Big, powerful, unamplified-sounding voice: the \"Empress of the Blues.\"","Slow blues; story of a man who had money and friends, then lost both: \"Once I lived the life of a millionaire.\"","Horns answer her phrases between lines (call-and-response), with bent, bluesy notes.","Old 1920s recording sound: crackle, narrow range. Recorded just before the 1929 crash."]},
+  facts:{Composer:"Bessie Smith (1894–1937), singer; song by Jimmy Cox", Genre:"Blues", Date:"Recorded 1929", Forces:"Voice + small band"},
+  cues:["Big, powerful, unamplified-sounding voice: the \"Empress of the Blues.\"","Slow blues; the story of someone who had money and friends, then lost both: \"Once I lived the life of a millionaire.\"","The band answers her phrases between lines (call-and-response), with bent, bluesy notes.","Old 1920s recording sound: crackle, narrow range. Recorded just before the 1929 crash."]},
  {id:"f-saints", set:"final", comp:"Armstrong", vid:"USpYJB6rdRs", seg:[2,null], title:"When the Saints Go Marching In", tr:"",
   ans:["when the saints go marching in","when the saints go marchin in","the saints go marching in","saints go marching in","when the saints","the saints","saints"],
   facts:{Composer:"Louis Armstrong (1901–1971), performer; traditional song", Genre:"New Orleans jazz / spiritual", Recording:"Decca, 1938", Context:"A hymn turned brass-band and jazz standard"},
-  cues:["Armstrong's gravelly, warm singing voice, then his bright, soaring trumpet. The 1938 record opens like a church service, with Armstrong 'preaching' a short spoken intro.","Familiar march-like tune in a strong duple beat: \"Oh when the saints go marching in.\"","New Orleans style: band instruments (trumpet, clarinet, trombone) improvising together.","Joyful and communal; a church song turned into a street and dance-band celebration."]},
+  cues:["Armstrong's gravelly, warm singing voice, then his bright, soaring trumpet. The 1938 record opens like a church service, with Armstrong 'preaching' a short spoken intro.","Familiar march-like tune in a strong duple beat: \"Oh when the saints go marching in.\"","New Orleans roots: solos for trumpet and trombone over a steady band.","Joyful and communal; a church song turned into a street and dance-band celebration."]},
  {id:"f-godbless", set:"final", comp:"Holiday", vid:"9m7WAQE1SOs", seg:[2,null], title:"God Bless the Child", tr:"",
   ans:["god bless the child","god bless the child that s got his own","god bless child","bless the child"],
   facts:{Composer:"Billie Holiday (1915–1959), with Arthur Herzog Jr.", Genre:"Jazz song / ballad", Date:"Song from 1941", Video:"Labeled Billie Holiday & Count Basie"},
@@ -342,7 +342,7 @@ const PIECES = [
  {id:"f-ran1", set:"final", comp:"Takemitsu", vid:"WC4vBdLHEJw", seg:[3,null], work:"ran", title:"Ran: opening sequence (Part 1)", tr:"Ran means chaos",
   ans:[],
   facts:{Composer:"Tōru Takemitsu (1930–1996)", Film:"Ran (1985), directed by Akira Kurosawa", Story:"Kurosawa's version of King Lear, set in feudal Japan", Forces:"Orchestra (film score)"},
-  cues:["Part 1 is the opening titles (white credits on a black screen, 1:48): the music is heard on its own, with nothing else to distract.","Film score with lots of space: sounds emerge and fade, silences matter as much as notes.","Long sustained orchestral tones and slow, mournful strings; a Mahler-like orchestral sound that Kurosawa wanted.","Ominous and spacious; nothing like a concert piece with a clear tune."]},
+  cues:["Part 1 is the opening titles (white credits on a black screen, 1:48), so there is no dialogue: just the score.","Film score with lots of space: sounds emerge and fade, silences matter as much as notes.","Long sustained orchestral tones and slow, mournful strings; a Mahler-like orchestral sound that Kurosawa wanted.","Ominous and spacious; nothing like a concert piece with a clear tune."]},
  {id:"f-ran2", set:"final", comp:"Takemitsu", vid:"gy4reXvdIrU", seg:[3,null], work:"ran", title:"Ran: opening sequence (Part 2)", tr:"Ran means chaos",
   ans:[],
   facts:{Composer:"Tōru Takemitsu (1930–1996)", Film:"Ran (1985), directed by Akira Kurosawa", Story:"Kurosawa's version of King Lear, set in feudal Japan", Forces:"Orchestra (film score)"},
