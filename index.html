@@ -146,8 +146,8 @@ details summary{cursor:pointer}
 
   <aside class="live" id="liveNote" hidden>
     <div class="label">Performed live in class, not in the drill</div>
-    <p><strong>Pauline Oliveros, a Sonic Meditation</strong> (from <em>Sonic Meditations</em>, 1971–74). Your instructor will read one aloud and the room performs it: text instructions instead of notes, everyone listening and making sound together. If what you hear is the class itself following spoken instructions, this is the one. Good themes: #individual-community, #silence-sound, #notated-non-notated, #fixed-improvised, "deep listening."</p>
-    <p><strong>Cage's 4'33"</strong> will also be live; the drill uses the course's Berlin Philharmonic video, but in class the sound will be your own room.</p>
+    <p><strong>John Cage, 4'33"</strong> (1952; premiered by pianist David Tudor). Three movements, each marked tacet: the performers make no sound on purpose. What you hear is the room itself: coughs, rustling, chairs, the heating, the street. If someone is "performing" but nothing is being played, this is it.</p>
+    <p><strong>Pauline Oliveros, a Sonic Meditation</strong> (from <em>Sonic Meditations</em>, 1971–74). Your instructor reads one aloud and the room performs it: text instructions instead of notes, everyone listening and making sound together. If what you hear is the class itself following spoken instructions, this is the one.</p>
   </aside>
 
   <section class="booth" aria-label="Listening booth">
@@ -339,10 +339,6 @@ const PIECES = [
   ans:["it don t mean a thing if it ain t got that swing","it don t mean a thing","it dont mean a thing","don t mean a thing","if it ain t got that swing","ain t got that swing","that swing"],
   facts:{Composer:"Duke Ellington (1899–1974)", Genre:"Big-band swing", Date:"Composed 1931", Performance:"Ella Fitzgerald with Duke Ellington's orchestra, The Ed Sullivan Show (TV)"},
   cues:["Ella Fitzgerald sings and scats with Ellington's band: bright, agile female voice, fast and playful (2:33 long).","Big band: saxophone section, brass section, rhythm section with a steady swinging four-beat pulse.","The \"doo-wah, doo-wah\" hook, sung or played by muted, growling brass (plunger mutes).","Call-and-response between sections and between singer and band.","The title line itself: \"It don't mean a thing if it ain't got that swing.\""]},
- {id:"f-433", set:"final", comp:"Cage", vid:"AWVUp12XPpU", seg:[15,null], title:"4'33\"", tr:"Four minutes, thirty-three seconds",
-  ans:["4 33","433","4 33 seconds","four thirty three","4 minutes 33 seconds","four minutes thirty three seconds","silence","silent piece"],
-  facts:{Composer:"John Cage (1912–1992)", Date:"1952 (premiere by pianist David Tudor)", Score:"Three movements, each marked tacet (silent)", Recording:"Berlin Philharmonic, Kirill Petrenko, 31 Oct 2020, before a pandemic closure (video 3:42)"},
-  cues:["No notes from the performers: what you hear is the room. Coughs, rustling, chairs, breathing, traffic.","Long silence from a full orchestra on stage; the conductor still beats and marks each movement.","The point: any sound can be music if you listen to it. Silence is never truly silent.","In class it will be performed live, so the \"music\" will be whatever happens in your room."]},
  {id:"f-ran1", set:"final", comp:"Takemitsu", vid:"WC4vBdLHEJw", seg:[3,null], work:"ran", title:"Ran: opening sequence (Part 1)", tr:"Ran means chaos",
   ans:[],
   facts:{Composer:"Tōru Takemitsu (1930–1996)", Film:"Ran (1985), directed by Akira Kurosawa", Story:"Kurosawa's version of King Lear, set in feudal Japan", Forces:"Orchestra (film score)"},
@@ -392,7 +388,6 @@ const COMP = {
   Armstrong:{label:"Louis Armstrong", names:["louis armstrong","armstrong","satchmo"]},
   Holiday:{label:"Billie Holiday", names:["billie holiday","billie holliday","holiday","holliday","billie","lady day"]},
   Ellington:{label:"Duke Ellington", names:["duke ellington","ellington","duke"]},
-  Cage:{label:"John Cage", names:["john cage","cage"]},
   Takemitsu:{label:"Tōru Takemitsu", names:["toru takemitsu","takemitsu"]},
   Coltrane:{label:"John Coltrane", names:["john coltrane","coltrane","trane"]},
   Simone:{label:"Nina Simone", names:["nina simone","simone"]},
@@ -484,14 +479,14 @@ $("bonusChk").onchange=e=>{ settings.bonus=e.target.checked; LS.set("mh_settings
 function pool(){ return PIECES.filter(p=>p.set===settings.set && (settings.set==="final" || settings.bonus || !p.bonus)); }
 const EXAM_COMPS = {
   mid:["Chant","Hildegard","Josquin","Monteverdi","Strozzi","Bach","Bologne","Mozart","Beethoven","Puccini"],
-  final:["Schubert","ClaraSchumann","Debussy","Schoenberg","Chavez","Burleigh","Stravinsky","BessieSmith","Armstrong","Holiday","Ellington","Cage","Takemitsu","Coltrane","Simone"],
+  final:["Schubert","ClaraSchumann","Debussy","Schoenberg","Chavez","Burleigh","Stravinsky","BessieSmith","Armstrong","Holiday","Ellington","Takemitsu","Coltrane","Simone"],
 };
 const COUNTED = () => settings.set==="final" ? 10 : examQueue.length;   // final: best 10 responses count
 function bestPts(){ return [...examScores].sort((a,b)=>b-a).slice(0,COUNTED()).reduce((a,b)=>a+b,0); }
 function applySet(){
   const fin = settings.set==="final";
   $("setLabel").textContent = fin ? "Music Humanities · Final Part I" : "Music Humanities · Midterm Part I";
-  $("examBtn").textContent = fin ? "Mock exam (15, best 10)" : "Mock exam (10)";
+  $("examBtn").textContent = fin ? "Mock exam (14, best 10)" : "Mock exam (10)";
   $("bonusWrap").hidden = fin;
   $("liveNote").hidden = !fin;
   $("compIn").placeholder = fin ? "e.g. Schoenberg" : "e.g. Strozzi";
