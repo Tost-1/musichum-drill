@@ -504,7 +504,7 @@ function bindSeg(id, key, cast){
 }
 bindSeg("setBtns","set",String); bindSeg("modeBtns","mode",String); bindSeg("lenBtns","len",Number);
 $("bonusChk").checked=settings.bonus;
-$("bonusChk").onchange=e=>{ settings.bonus=e.target.checked; LS.set("mh_settings",settings); renderMastery(); if(settings.mode==="exam") startExam(); };
+$("bonusChk").onchange=e=>{ settings.bonus=e.target.checked; LS.set("mh_settings",settings); renderMastery(); startExam(); };
 
 function pool(){ return PIECES.filter(p=>p.set===settings.set && (settings.set==="final" || settings.bonus || !p.bonus)); }
 const EXAM_COMPS = {
@@ -531,14 +531,21 @@ function applySet(){
 
 /* ---------- Choosing the next piece ---------- */
 function weightOf(p){ const s=stats[p.id]||{a:0,c:0}; const acc=(s.c+1)/(s.a+2); return 0.6 + 3*(1-acc) + (s.a===0?1:0); }
+// Practice = the whole list in a random order, each piece once. When the list is finished, start over reshuffled.
+let deck=[], deckPos=0, deckPts=0;
+function newDeck(){
+  deck=pool().slice();
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  if(deck.length>1 && deck[0].id===lastId) [deck[0],deck[1]]=[deck[1],deck[0]];   // don't repeat the last piece straight away
+  deckPos=0; deckPts=0;
+}
+function deckDone(){ return deck.length>0 && deckPos>=deck.length; }
 function pickPractice(){
-  let ps=pool().filter(p=>p.id!==lastId);
-  const ready=ps.filter(p=>{ const v=src(p).vid; return durations[v] || probeFailed.has(v) || blocked[v]; });
-  if(ready.length>=4) ps=ready;               // while lengths are still being measured, prefer ready videos
-  const ws=ps.map(weightOf), tot=ws.reduce((a,b)=>a+b,0); let r=Math.random()*tot;
-  for(let i=0;i<ps.length;i++){ r-=ws[i]; if(r<=0) return ps[i]; } return ps[ps.length-1];
+  if(!deck.length || deckDone()) newDeck();
+  return deck[deckPos];
 }
 function startExam(){
+  deck=[]; deckPos=0; deckPts=0;
   examN=0; examPts=0; examQueue=[]; examScores=[];
   if(settings.mode==="exam"){
     for(const c of EXAM_COMPS[settings.set]){
@@ -627,19 +634,18 @@ function newClip(){
   $("reveal").hidden=true; hideVideo();
   $("answer").hidden=false; $("compIn").value=""; $("pieceIn").value=""; $("compIn").disabled=false; $("pieceIn").disabled=false; $("checkBtn").disabled=false; $("giveupBtn").disabled=false;
   $("replayBtn").disabled=true; $("stopBtn").disabled=false; $("meta").textContent=""; setFill(0); $("ytOpen").hidden=true;
+  updateScore();
   loadClip();
   $("compIn").focus();
 }
 function loadClip(){
   const p=cur.piece; cur.vid=src(p).vid; cur.start=null;
   const dur=durations[cur.vid];
-  if(dur){ cur.start=pickStart(p,dur,cur.len); startPlayback(); }
-  else if(probeFailed.has(cur.vid)){ cur.start=(src(p).seg||[2])[0]; startPlayback(); }
-  else {
-    phase="waiting"; waitSince=Date.now(); setStatus("Getting this clip ready…"); measureFirst(cur.vid);
-    try{ player.stopVideo(); }catch(e){}
-    startPolling();
-  }
+  // Always start right away, inside her click: browsers block sound that starts later on its own.
+  // If the length isn't known yet, start at the top of the section and jump to a random spot once it is.
+  if(dur){ cur.start=pickStart(p,dur,cur.len); cur.relocate=false; }
+  else { cur.start=(src(p).seg||[2])[0]; cur.relocate=true; }
+  startPlayback();
 }
 function startPlayback(){
   player.unMute(); player.setVolume(100);
@@ -693,6 +699,11 @@ function startPolling(){
     if(adSeen && !started && (st===2 || st===5) && now-resumeAt>2000){ resumeAt=now; try{ player.playVideo(); }catch(e){} }
     // The song itself is running but from the wrong place (e.g. from the top after an ad): jump to the clip.
     if(!started && st===1 && !inClip && advancing && !shortDur){ if(++driftN>=5){ driftN=0; player.seekTo(cur.start,true); } } else if(inClip) driftN=0;
+    if(cur.relocate && st===1 && advancing && !shortDur && vd>=45){
+      durations[cur.vid]=vd; LS.set("mh_durations",durations);
+      cur.relocate=false; cur.start=pickStart(cur.piece,vd,cur.len); started=false; lastT=null; driftN=0;
+      player.seekTo(cur.start,true); return;
+    }
     if(st===1 && inClip && advancing && !shortDur){
       if(!started || $("adBanner").hidden===false){ started=true; showAd(false); setStatus(answered?"Replaying.":"Listening…"); }
       if(vd>=45 && (!known || vd>known+3)){ durations[cur.vid]=vd; LS.set("mh_durations",durations); }
@@ -725,6 +736,7 @@ function check(giveUp){
   const s=stats[p.id]||{a:0,c:0}; s.a++; s.c+=pts; stats[p.id]=s; LS.set("mh_stats2",stats);
   session.n++; session.pts+=pts;
   if(settings.mode==="exam"){ examN++; examScores.push(pts); examPts=bestPts(); }
+  else if(deck[deckPos]===p){ deckPos++; deckPts+=pts; }
   $("compIn").disabled=true; $("pieceIn").disabled=true; $("checkBtn").disabled=true; $("giveupBtn").disabled=true;
   showReveal(p, giveUp, cText, pText, c, g, pts);
   updateScore(); renderMastery();
@@ -760,6 +772,9 @@ function showReveal(p, giveUp, cText, pText, c, g, pts){
   if(settings.mode==="exam" && examN>=examQueue.length){
     $("nextBtn").textContent="Start a new mock exam";
     $("examInfo").textContent = settings.set==="final" ? `Mock exam done: best 10 = ${fmtPts(examPts)} / 10 (from ${examQueue.length} clips).` : `Mock exam done: ${fmtPts(examPts)} / ${examQueue.length}.`;
+  } else if(settings.mode!=="exam" && deckDone()){
+    $("nextBtn").textContent="Start over (new shuffle)";
+    v.insertAdjacentHTML("beforeend", `<span><strong>🎉 You're done! You went through all ${deck.length} pieces (score ${fmtPts(deckPts)} / ${deck.length}).</strong> Press "Start over" to go through the same list again in a new random order.</span>`);
   } else $("nextBtn").textContent="Next clip";
   $("nextBtn").focus({preventScroll:true});
   $("reveal").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"nearest"});
@@ -773,7 +788,9 @@ $("showVidBtn").onclick=()=>{ const box=$("videoBox"); const hid=box.classList.t
 function updateScore(){
   $("sessionScore").textContent=`${fmtPts(session.pts)} / ${session.n}`;
   if(settings.mode==="exam"){ if(examN<examQueue.length) $("examInfo").textContent=`Mock exam: clip ${examN+1} of ${examQueue.length} · ${settings.set==="final"?"best 10 so far":"score"} ${fmtPts(examPts)}`; }
-  else $("examInfo").textContent="Half credit for a right composer or a right work. Practice repeats pieces you miss.";
+  else { const n=deck.length||pool().length;
+    $("examInfo").textContent = deckDone() ? `List finished: ${fmtPts(deckPts)} / ${n}. Press Start over for a new shuffle.`
+      : `Piece ${Math.min(deckPos+1,n)} of ${n} · this round ${fmtPts(deckPts)} / ${deckPos} · half credit for a right composer or work`; }
 }
 function renderMastery(){
   $("mastery").innerHTML = pool().map(p=>{
