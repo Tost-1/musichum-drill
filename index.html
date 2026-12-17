@@ -66,7 +66,14 @@ button:focus-visible, input:focus-visible{outline:2px solid var(--rubric); outli
 .video-box iframe#yt{z-index:1}
 .cover{position:absolute; inset:0; z-index:2; display:grid; place-items:center; background:repeating-linear-gradient(to bottom, var(--staff) 0 1px, var(--surface) 1px 9px); color:var(--muted); font:500 .8rem var(--f-body); letter-spacing:.06em; text-transform:uppercase}
 .video-box:not(.hidden-video) .cover{display:none}
-.video-box.ad .cover{clip-path:polygon(0 0,100% 0,100% 62%,58% 62%,58% 100%,0 100%)}
+.video-box.ad{max-width:640px; outline:4px solid var(--warn)}
+.adbanner{grid-column:1 / -1; display:flex; gap:12px; align-items:center; border:2px solid var(--warn); background:var(--warn-soft); color:var(--ink); border-radius:10px; padding:12px 16px; font:500 1rem/1.4 var(--f-body); animation:adpulse 1.2s ease-in-out infinite alternate}
+.adbanner strong{color:var(--warn); font-size:1.1rem}
+.adbanner .arrow{font-size:1.8rem; line-height:1; color:var(--warn)}
+@keyframes adpulse{from{box-shadow:0 0 0 0 transparent}to{box-shadow:0 0 0 6px var(--warn-soft)}}
+@media (prefers-reduced-motion: reduce){ .adbanner{animation:none} }
+.ytopen{font-weight:600}
+.video-box.ad .cover{display:none}
 
 .answer{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:14px}
 .fields{display:grid; grid-template-columns:1fr 1.4fr; gap:12px}
@@ -160,8 +167,13 @@ details summary{cursor:pointer}
       <div class="booth-actions">
         <button class="btn" id="replayBtn" disabled>Replay clip</button>
         <button class="btn" id="stopBtn" disabled>Stop</button>
+        <a class="btn ytopen" id="ytOpen" target="_blank" rel="noopener" hidden>Play this clip on YouTube ↗</a>
         <span class="meta" id="meta"></span>
       </div>
+    </div>
+    <div class="adbanner" id="adBanner" hidden role="alert">
+      <span class="arrow" aria-hidden="true">⚠</span>
+      <span><strong>YouTube is playing an ad.</strong> It's shown below so you can get past it: click <strong>Skip</strong> (bottom-right corner of the video) as soon as it appears. Your clip starts by itself right after, and the video hides again.</span>
     </div>
     <div class="video-box hidden-video" id="videoBox"><div id="ytProbe"></div><div id="yt"></div><div class="cover">Video hidden</div></div>
   </section>
@@ -295,7 +307,11 @@ const PIECES = [
   facts:{Composer:"Giacomo Puccini", Work:"La Bohème (1896), Act IV", Characters:"Mimì (dying) and Rodolfo", Forces:"Voices + orchestra"},
   cues:["Hushed, fragile soprano; short broken phrases, lots of quiet.","Melodies from Act I return as memories (including \"Che gelida manina\").","Exchanges with Rodolfo; tender rather than climactic.","Thin orchestration that thins further toward silence."]},
  /* ---------- FINAL ---------- */
- {id:"f-erlkonig", set:"final", comp:"Schubert", vid:"8noeFpdfWcQ", seg:[3,null], title:"Der Erlkönig", tr:"The Erlking",
+ {id:"f-erlkonig", set:"final", comp:"Schubert", vid:"8noeFpdfWcQ", seg:[3,null],
+  alts:[{vid:"gHg0kC41Z_Q", seg:[1,null]},
+        {vid:"GjwuLDrOw0U", seg:[3,null]},
+        {vid:"JS91p-vmSf0", seg:[3,null], facts:{Performer:"OxfordSong recording (backup: the course video won't play here)"}, cue0:"One singer plays four characters: narrator, anxious father (low), terrified son (high), and the sweet, coaxing Erlking."},
+        {vid:"DbpCe9XzLjI", seg:[1,null], facts:{Performer:"Dietrich Fischer-Dieskau, baritone (backup: the course video won't play here)"}, cue0:"One singer (here baritone Dietrich Fischer-Dieskau) plays four characters: narrator, anxious father (low), terrified son (high), and the sweet, coaxing Erlking."}], title:"Der Erlkönig", tr:"The Erlking",
   ans:["der erlkonig","erlkonig","erlkoenig","erlking","the erlking","erl king","elf king","elfking","alder king"],
   facts:{Composer:"Franz Schubert (1797–1828)", Genre:"Lied (art song), D. 328", Date:"1815", Text:"Poem by Goethe", Performer:"Jessye Norman, soprano"},
   cues:["Galloping piano: relentless repeated octaves in triplets (the horse at full speed), G minor.","One singer (here soprano Jessye Norman) plays four characters: narrator, anxious father (low), terrified son (high), and the sweet, coaxing Erlking.","The son's cries \"Mein Vater, mein Vater!\" come back higher and more dissonant each time.","Through-composed: the music keeps changing with the story. The gallop stops for the last line: \"In seinen Armen das Kind war tot\" (in his arms the child was dead)."]},
@@ -307,7 +323,11 @@ const PIECES = [
   ans:["clair de lune","clair de la lune","clair","moonlight","suite bergamasque"],
   facts:{Composer:"Claude Debussy (1862–1918)", Work:"Suite bergamasque, 3rd movement", Date:"c. 1890 (published 1905)", Performer:"Khatia Buniatishvili, piano", Title:"From a Verlaine poem"},
   cues:["Solo piano, very soft, slow and floating; a gentle triple-feeling meter (9/8) that's hard to tap.","Opens with quiet, hovering chords; lots of pedal and blur.","Middle section flows faster with rippling arpeggios, then the opening returns.","Flexible tempo (rubato); color and atmosphere matter more than a strong beat."]},
- {id:"f-mondestrunken", set:"final", comp:"Schoenberg", vid:"O5DNxRG2-ow", seg:[2,null], title:"Mondestrunken, from Pierrot lunaire", tr:"Moondrunk",
+ {id:"f-mondestrunken", set:"final", comp:"Schoenberg", vid:"O5DNxRG2-ow", seg:[2,null],
+  alts:[{vid:"vxyN0qJvZOg", seg:[1,null], facts:{Performer:"Christine Schäfer, audio recording (backup: the course video won't play here)"}},
+        {vid:"YbTn7Y9XAhA", seg:[1,null], facts:{Performer:"Score-following video (backup: the course video won't play here)"}},
+        {vid:"U5xJTY2A8fY", seg:[1,null], facts:{Performer:"Giuseppe Sinopoli recording (backup: the course video won't play here)"}},
+        {vid:"tJPgTzfBzGo", seg:[1,null], facts:{Performer:"Daniel Barenboim recording (backup: the course video won't play here)"}}], title:"Mondestrunken, from Pierrot lunaire", tr:"Moondrunk",
   ans:["mondestrunken","mondes trunken","moondrunk","moon drunk","drunk on the moon","pierrot lunaire","pierrot","moonstruck pierrot"],
   facts:{Composer:"Arnold Schoenberg (1874–1951)", Work:"Pierrot lunaire, Op. 21, No. 1 (of 21)", Date:"1912", Text:"Albert Giraud, German by O. E. Hartleben", Forces:"Voice in Sprechstimme + flute, violin, cello, piano", Performer:"Christine Schäfer, in a film by Oliver Herrmann (1:44 long)"},
   cues:["Sprechstimme: the voice half-speaks, half-sings, sliding off its pitches. Nothing else sounds like this.","Atonal: no home key, angular leaps, spiky dissonance.","Opens with a tiny repeating piano figure (high, plinking) with violin pizzicato and flute.","Small chamber group, each instrument distinct; text: \"Den Wein, den man mit Augen trinkt\" (the wine we drink with our eyes)."]},
@@ -331,7 +351,11 @@ const PIECES = [
   ans:["when the saints go marching in","when the saints go marchin in","the saints go marching in","saints go marching in","when the saints","the saints","saints"],
   facts:{Composer:"Louis Armstrong (1901–1971), performer; traditional song", Genre:"New Orleans jazz / spiritual", Recording:"Decca, 1938", Context:"A hymn turned brass-band and jazz standard"},
   cues:["Armstrong's gravelly, warm singing voice, then his bright, soaring trumpet. The 1938 record opens like a church service, with Armstrong 'preaching' a short spoken intro.","Familiar march-like tune in a strong duple beat: \"Oh when the saints go marching in.\"","New Orleans roots: solos for trumpet and trombone over a steady band.","Joyful and communal; a church song turned into a street and dance-band celebration."]},
- {id:"f-godbless", set:"final", comp:"Holiday", vid:"9m7WAQE1SOs", seg:[2,null], title:"God Bless the Child", tr:"",
+ {id:"f-godbless", set:"final", comp:"Holiday", vid:"9m7WAQE1SOs", seg:[2,null],
+  alts:[{vid:"mp349H8G0XQ", seg:[1,null], facts:{Video:"Billie Holiday studio recording (backup: the course video won't play here)"}},
+        {vid:"Xmb-W1upRAw", seg:[1,null], facts:{Video:"Billie Holiday recording (backup: the course video won't play here)"}},
+        {vid:"nj88jlOjPNU", seg:[1,null], facts:{Video:"Original 1941 recording (backup: the course video won't play here)"}},
+        {vid:"bKNtP1zOVHw", seg:[1,null], facts:{Video:"Billie Holiday recording (backup: the course video won't play here)"}}], title:"God Bless the Child", tr:"",
   ans:["god bless the child","god bless the child that s got his own","god bless child","bless the child"],
   facts:{Composer:"Billie Holiday (1915–1959), with Arthur Herzog Jr.", Genre:"Jazz song / ballad", Date:"Song from 1941", Video:"Labeled Billie Holiday & Count Basie"},
   cues:["Slow ballad; Holiday's light, slightly husky voice with a distinctive bend at the ends of words.","She sings behind the beat, stretching and reshaping the melody each time.","Lyrics about money and independence: \"Them that's got shall get, them that's not shall lose.\"","Refrain: \"God bless the child that's got his own.\" Soft band, piano and horns in the background."]},
@@ -444,6 +468,12 @@ function gradePiece(text, actual){
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let stats = LS.get("mh_stats2", {}); // id -> {a: attempts, c: points (1 full, 0.5 partial)}
 let durations = LS.get("mh_durations", {});
+// Videos YouTube refused to play inside this page (embedding blocked / removed). Remembered for a week.
+let blocked = LS.get("mh_blocked", {}); { const wk=7*864e5, now=Date.now(); for(const v in blocked) if(now-blocked[v]>wk) delete blocked[v]; }
+const BLOCK_CODES = new Set([100,101,150]);
+function sources(p){ return [{vid:p.vid, seg:p.seg}, ...(p.alts||[])]; }
+function src(p){ const all=sources(p); return all.find(s=>!blocked[s.vid]) || all[0]; }
+function markBlocked(vid){ blocked[vid]=Date.now(); LS.set("mh_blocked", blocked); }
 const settings = Object.assign({set:"final", mode:"practice", len:30, bonus:false}, LS.get("mh_settings", {}));
 
 /* ---------- State ---------- */
@@ -453,7 +483,7 @@ let phase="idle";    // idle | waiting | playing | stopped
 let started=false, answered=false, lastId=null, playAt=0;
 let session={n:0, pts:0};
 let examQueue=[], examN=0, examPts=0, examScores=[];
-let pollTimer=null, waitSince=0;
+let pollTimer=null, waitSince=0, adSeen=false, lastT=null, driftN=0, frozenSince=0, resumeAt=0;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -503,7 +533,7 @@ function applySet(){
 function weightOf(p){ const s=stats[p.id]||{a:0,c:0}; const acc=(s.c+1)/(s.a+2); return 0.6 + 3*(1-acc) + (s.a===0?1:0); }
 function pickPractice(){
   let ps=pool().filter(p=>p.id!==lastId);
-  const ready=ps.filter(p=>durations[p.vid]);
+  const ready=ps.filter(p=>{ const v=src(p).vid; return durations[v] || probeFailed.has(v) || blocked[v]; });
   if(ready.length>=4) ps=ready;               // while lengths are still being measured, prefer ready videos
   const ws=ps.map(weightOf), tot=ws.reduce((a,b)=>a+b,0); let r=Math.random()*tot;
   for(let i=0;i<ps.length;i++){ r-=ws[i]; if(r<=0) return ps[i]; } return ps[ps.length-1];
@@ -525,7 +555,8 @@ function nextPiece(){
 
 /* ---------- Clip window ---------- */
 function pickStart(p, dur, len){
-  let a=p.seg[0], b=p.seg[1]==null ? dur-4 : Math.min(p.seg[1], dur-4);
+  const seg=src(p).seg||[2,null];
+  let a=seg[0], b=seg[1]==null ? dur-4 : Math.min(seg[1], dur-4);
   if(!(a < dur-5)) { a=2; b=dur-4; }
   const hi=Math.max(a, b-len);
   return a + Math.random()*(hi-a);
@@ -534,14 +565,15 @@ function pickStart(p, dur, len){
 /* ---------- YouTube players ---------- */
 // Main player: always unmuted, started straight from your click.
 // Probe player: muted, measures each video's length in the background so the main player never has to.
+const YT_HOST = "https://www.youtube-nocookie.com";
 window.onYouTubeIframeAPIReady = function(){
   const vars={controls:0, disablekb:1, rel:0, playsinline:1, iv_load_policy:3, fs:0, origin: location.origin};
-  player = new YT.Player("yt", { width:"100%", height:"100%", playerVars:vars,
+  player = new YT.Player("yt", { host:YT_HOST, width:"100%", height:"100%", playerVars:vars,
     events:{ onReady(){ playerReady=true; $("playBtn").disabled=false; setStatus("Ready. Press play for a mystery clip."); },
              onError(e){ handleError(e.data); } } });
-  probe = new YT.Player("ytProbe", { width:"100%", height:"100%", playerVars:Object.assign({mute:1}, vars),
+  probe = new YT.Player("ytProbe", { host:YT_HOST, width:"100%", height:"100%", playerVars:Object.assign({mute:1}, vars),
     events:{ onReady(){ probeReady=true; probe.mute(); probeNext(); },
-             onError(){ probeSkip(); } } });
+             onError(e){ if(probing && BLOCK_CODES.has(e.data)) markBlocked(probing); probeSkip(); } } });
 };
 (function loadApi(){ const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api";
   s.onerror=()=>setStatus("Couldn't reach YouTube. Check your connection and reload."); document.head.appendChild(s); })();
@@ -549,14 +581,14 @@ window.onYouTubeIframeAPIReady = function(){
 let probeQueue=[], probing=null, probeT0=0, probeTimer=null; const probeFailed=new Set();
 function probeNext(){
   clearInterval(probeTimer);
-  if(!probeQueue.length) probeQueue=[...new Set([...pool(), ...PIECES].map(p=>p.vid))].filter(v=>!durations[v] && !probeFailed.has(v));
+  if(!probeQueue.length) probeQueue=[...new Set([...pool(), ...PIECES].map(p=>src(p).vid))].filter(v=>!durations[v] && !probeFailed.has(v) && !blocked[v]);
   probing=probeQueue.shift()||null;
   if(!probing){ try{probe.stopVideo()}catch(e){} return; }
   probe.mute(); probe.loadVideoById(probing); probeT0=Date.now();
   probeTimer=setInterval(()=>{
     const d=probe.getDuration?probe.getDuration():0;
-    if(d>0){ durations[probing]=d; LS.set("mh_durations",durations); probeNext(); }
-    else if(Date.now()-probeT0>15000) probeSkip();
+    if(d>=45){ durations[probing]=d; LS.set("mh_durations",durations); probeNext(); }
+    else if(Date.now()-probeT0>45000) probeSkip();
   },250);
 }
 function probeSkip(){ if(probing) probeFailed.add(probing); probeNext(); }
@@ -571,11 +603,20 @@ function setStatus(t){ $("status").textContent=t; }
 function setFill(f){ $("fill").style.width=(Math.max(0,Math.min(1,f))*100)+"%"; }
 
 function handleError(code){
-  clearInterval(pollTimer); phase="stopped";
+  clearInterval(pollTimer);
+  if(cur && BLOCK_CODES.has(code)){
+    const bad=cur.vid; markBlocked(bad);
+    const next=src(cur.piece);
+    if(next.vid!==bad){ setStatus("That recording won't play here. Switching to a backup recording…"); loadClip(); return; }
+  }
+  phase="stopped";
   const why = (code===101||code===150||code===153)
     ? "This video won't play inside other pages" + (code===153 ? " (open the drill through http://localhost, not as a file)." : " (the uploader blocked embedding).")
     : "YouTube reported an error ("+code+").";
-  setStatus(why + " You can still answer, then open it on YouTube after revealing.");
+  showAd(false);
+  if(cur){ const st0=cur.start!=null?cur.start:(src(cur.piece).seg||[2])[0];
+    const a=$("ytOpen"); a.href=`https://www.youtube.com/watch?v=${cur.vid}&t=${Math.floor(st0)}s`; a.hidden=false; }
+  setStatus(why + " Use \"Play this clip on YouTube\" to hear it in a new tab (try not to look at the title), then come back and answer.");
 }
 
 function newClip(){
@@ -585,28 +626,33 @@ function newClip(){
   cur={piece:p, start:null, len:settings.len};
   $("reveal").hidden=true; hideVideo();
   $("answer").hidden=false; $("compIn").value=""; $("pieceIn").value=""; $("compIn").disabled=false; $("pieceIn").disabled=false; $("checkBtn").disabled=false; $("giveupBtn").disabled=false;
-  $("replayBtn").disabled=true; $("stopBtn").disabled=false; $("meta").textContent=""; setFill(0);
-  const dur=durations[p.vid];
+  $("replayBtn").disabled=true; $("stopBtn").disabled=false; $("meta").textContent=""; setFill(0); $("ytOpen").hidden=true;
+  loadClip();
+  $("compIn").focus();
+}
+function loadClip(){
+  const p=cur.piece; cur.vid=src(p).vid; cur.start=null;
+  const dur=durations[cur.vid];
   if(dur){ cur.start=pickStart(p,dur,cur.len); startPlayback(); }
+  else if(probeFailed.has(cur.vid)){ cur.start=(src(p).seg||[2])[0]; startPlayback(); }
   else {
-    phase="waiting"; waitSince=Date.now(); setStatus("Getting this clip ready…"); measureFirst(p.vid);
+    phase="waiting"; waitSince=Date.now(); setStatus("Getting this clip ready…"); measureFirst(cur.vid);
     try{ player.stopVideo(); }catch(e){}
     startPolling();
   }
-  $("compIn").focus();
 }
 function startPlayback(){
   player.unMute(); player.setVolume(100);
   const loaded = player.getVideoData && player.getVideoData().video_id;
-  if(loaded===cur.piece.vid){ player.seekTo(cur.start,true); player.playVideo(); }
-  else player.loadVideoById({videoId:cur.piece.vid, startSeconds:cur.start});
-  phase="playing"; started=false; playAt=Date.now(); setStatus("Starting…");
+  if(loaded===cur.vid){ player.seekTo(cur.start,true); player.playVideo(); }
+  else player.loadVideoById({videoId:cur.vid, startSeconds:cur.start});
+  phase="playing"; started=false; playAt=Date.now(); adSeen=false; lastT=null; driftN=0; frozenSince=0; resumeAt=0; showAd(false); setStatus("Starting…");
   $("replayBtn").disabled=false;
   startPolling();
 }
 function replay(){
   if(!cur) return;
-  if(cur.start==null){ const d=durations[cur.piece.vid]; cur.start = d ? pickStart(cur.piece,d,cur.len) : cur.piece.seg[0]; }
+  if(cur.start==null){ const d=durations[cur.vid]; cur.start = d ? pickStart(cur.piece,d,cur.len) : (src(cur.piece).seg||[2])[0]; }
   startPlayback();
 }
 function stop(){
@@ -619,26 +665,47 @@ function startPolling(){
   pollTimer=setInterval(()=>{
     if(!player||!cur) return;
     if(phase==="waiting"){
-      const d=durations[cur.piece.vid];
+      if(blocked[cur.vid] && src(cur.piece).vid!==cur.vid){ loadClip(); return; }   // background check found it blocked: use a backup
+      if(probeFailed.has(cur.vid) || blocked[cur.vid]){ cur.start=(src(cur.piece).seg||[2])[0]; startPlayback(); return; }
+      const d=durations[cur.vid];
       if(d){ cur.start=pickStart(cur.piece,d,cur.len); startPlayback(); }
-      else if(Date.now()-waitSince>20000){ cur.start=cur.piece.seg[0]; startPlayback(); }
+      else if(Date.now()-waitSince>20000){ cur.start=(src(cur.piece).seg||[2])[0]; startPlayback(); }
       return;
     }
     if(phase!=="playing") return;
+    const now=Date.now();
     const st=player.getPlayerState?player.getPlayerState():-1;
     const t=player.getCurrentTime?player.getCurrentTime():0;
+    const vd=player.getDuration?player.getDuration():0;
+    const known=durations[cur.vid];
+    const advancing = lastT!=null && t>lastT+0.05;
+    lastT=t;
+    if(st===1 && !advancing){ if(!frozenSince) frozenSince=now; } else frozenSince=0;
     const inClip = t>=cur.start-1.5 && t<=cur.start+cur.len+5;
-    if(st===1 && inClip){
-      if(!started){ started=true; $("videoBox").classList.remove("ad"); setStatus(answered?"Replaying.":"Listening…"); }
+    // Signs of an ad: "playing" but the song's clock is frozen, the reported length is far shorter
+    // than the song's, or playback is running somewhere other than the clip.
+    const frozen = st===1 && frozenSince && now-frozenSince>1500;
+    const shortDur = known && vd>0 && vd<known-3;
+    const offClip = !started && st===1 && !inClip && now-playAt>2500;
+    const adNow = st===1 && (frozen || shortDur || offClip);
+    if(adNow){ adSeen=true; showAd(true); }
+    // After an ad, YouTube sometimes leaves the song paused: start it again.
+    if(adSeen && !started && (st===2 || st===5) && now-resumeAt>2000){ resumeAt=now; try{ player.playVideo(); }catch(e){} }
+    // The song itself is running but from the wrong place (e.g. from the top after an ad): jump to the clip.
+    if(!started && st===1 && !inClip && advancing && !shortDur){ if(++driftN>=5){ driftN=0; player.seekTo(cur.start,true); } } else if(inClip) driftN=0;
+    if(st===1 && inClip && advancing && !shortDur){
+      if(!started || $("adBanner").hidden===false){ started=true; showAd(false); setStatus(answered?"Replaying.":"Listening…"); }
+      if(vd>=45 && (!known || vd>known+3)){ durations[cur.vid]=vd; LS.set("mh_durations",durations); }
       setFill((t-cur.start)/cur.len);
       if(t>=cur.start+cur.len){
         player.pauseVideo(); phase="stopped"; clearInterval(pollTimer); setFill(1);
         setStatus(answered?"Clip finished.":"Clip finished. Type your answer.");
         if(settings.mode==="exam" && !answered) examCountdown();
       }
-    } else if(!started && st!==3 && Date.now()-playAt>4000){
-      if(st===1) $("videoBox").classList.add("ad");
-      setStatus(st===1 ? "An ad is probably playing. Your clip starts right after it (Skip is at the bottom right of the player)." : "Playback didn't start. Press Replay clip.");
+    } else if(adNow){
+      setStatus("Ad playing. Click Skip on the video below when it appears.");
+    } else if(!started && st!==3 && st!==1 && now-playAt>6000){
+      setStatus("Playback didn't start. Press Replay clip.");
     }
   },200);
 }
@@ -681,11 +748,12 @@ function showReveal(p, giveUp, cText, pText, c, g, pts){
   }
   v.innerHTML=lines.map(l=>`<span>${l}</span>`).join("");
   $("rTitle").innerHTML = `${esc(p.title)}${p.tr?`<span class="tr">${esc(p.tr)}</span>`:""}`;
-  $("rFacts").innerHTML = Object.entries(p.facts).map(([k,val])=>`<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("");
-  $("rCues").innerHTML = p.cues.map(x=>`<li>${esc(x)}</li>`).join("");
+  const s=(cur&&cur.vid&&sources(p).find(x=>x.vid===cur.vid))||sources(p)[0];
+  $("rFacts").innerHTML = Object.entries(Object.assign({}, p.facts, s.facts||{})).map(([k,val])=>`<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join("");
+  $("rCues").innerHTML = (s.cue0 ? [s.cue0, ...p.cues.slice(1)] : p.cues).map(x=>`<li>${esc(x)}</li>`).join("");
   const st = cur.start!=null ? cur.start : p.seg[0];
-  $("rLink").href = `https://www.youtube.com/watch?v=${p.vid}&t=${Math.floor(st)}s`;
-  const d=durations[p.vid];
+  $("rLink").href = `https://www.youtube.com/watch?v=${s.vid}&t=${Math.floor(st)}s`;
+  const d=durations[s.vid];
   $("rClip").textContent = cur.start!=null ? `Clip: ${fmt(st)}–${fmt(st+cur.len)}${d?` of ${fmt(d)}`:""}` : "";
   $("showVidBtn").textContent="Show video";
   $("reveal").hidden=false;
@@ -696,7 +764,10 @@ function showReveal(p, giveUp, cText, pText, c, g, pts){
   $("nextBtn").focus({preventScroll:true});
   $("reveal").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"nearest"});
 }
-function hideVideo(){ $("videoBox").classList.add("hidden-video"); $("videoBox").classList.remove("ad"); }
+function hideVideo(){ $("videoBox").classList.add("hidden-video"); showAd(false); }
+function showAd(on){ $("videoBox").classList.toggle("ad", on); $("adBanner").hidden=!on;
+  if(on && !$("adBanner").dataset.shown){ $("adBanner").dataset.shown="1"; $("adBanner").scrollIntoView({block:"nearest"}); }
+  if(!on) delete $("adBanner").dataset.shown; }
 $("showVidBtn").onclick=()=>{ const box=$("videoBox"); const hid=box.classList.toggle("hidden-video"); $("showVidBtn").textContent=hid?"Show video":"Hide video"; };
 
 function updateScore(){
